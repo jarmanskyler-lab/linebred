@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB ARTHUR 6005 · Jarman Herefords</title>
+<meta name="description" content="Bull · Reg 17226239 · COI 0.00% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<meta property="og:title" content="BB ARTHUR 6005">
+<meta property="og:description" content="Bull · Reg 17226239 · COI 0.00% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<meta property="og:site_name" content="Jarman Herefords">
+<meta property="og:type" content="profile">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="BB ARTHUR 6005">
+<meta name="twitter:description" content="Bull · Reg 17226239 · COI 0.00% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page,#FAF9F7);color:var(--text,#222428);
+    font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;
+    -webkit-font-smoothing:antialiased}
+  .sheet{max-width:860px;margin:0 auto;background:var(--page,#FAF9F7);min-height:100vh;
+    display:flex;flex-direction:column}
+  .pad{padding:14px 16px}
+
+  /* brand header */
+  .bhead{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;
+    border-bottom:1px solid var(--border,#E8E5E0)}
+  .bhead img{width:32px;height:32px;object-fit:contain;display:block;flex:0 0 auto}
+  .bname{font-size:15px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+  .bsub{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--text-muted,#6E7177);font-weight:600;margin-top:2px}
+  .bspc{flex:1}
+  .bdate{font-size:10px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--text-faint,#9A9CA2);font-weight:600;text-align:right;white-space:nowrap;line-height:1.5}
+
+  /* animal identity */
+  .idrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .role{display:inline-block;background:#222428;color:#fff;font-size:9.5px;font-weight:700;
+    letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:3px}
+  .reg{font-size:12px;color:var(--text-muted,#6E7177);font-variant-numeric:tabular-nums}
+  .aname{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:7px 0 3px;line-height:1.15}
+  .apar{font-size:13px;color:var(--text,#222428)}
+  .apar s{color:var(--text-faint,#9A9CA2);text-decoration:none;margin:0 6px}
+  .apar em{font-style:normal;color:var(--text-faint,#9A9CA2)}
+
+  /* foundation block */
+  .mid{display:flex;gap:16px;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
+  .dn{flex:0 0 auto;width:112px}
+  .dn svg{width:112px;height:112px;display:block}
+  .dn .big{font-size:19px;font-weight:700;fill:var(--text,#222428)}
+  .dn .sm{font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;
+    fill:var(--text-muted,#6E7177);font-weight:600}
+  .ftb{flex:1 1 320px;min-width:0;overflow-x:auto}
+  table.t{width:100%;border-collapse:collapse;font-size:12.5px}
+  table.t th{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--text-muted,#6E7177);font-weight:600;text-align:right;
+    padding:0 0 6px;white-space:nowrap}
+  table.t th.a,table.t td.a{text-align:left}
+  table.t td{padding:7px 0;text-align:right;white-space:nowrap;
+    font-variant-numeric:tabular-nums;border-top:1px solid var(--border,#E8E5E0)}
+  table.t td.a{font-weight:600}
+  .swatch{display:inline-block;width:3px;height:11px;border-radius:1px;
+    margin-right:7px;vertical-align:-1px}
+  .genline{font-size:11px;color:var(--text-muted,#6E7177);padding:0 0 7px;
+    border-top:0;text-align:left}
+
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .tile{background:var(--panel,#F4F2EF);border-radius:6px;padding:11px 13px}
+  .tile .k{font-size:11px;color:var(--text-muted,#6E7177)}
+  .tile .v{font-size:19px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .s{font-size:10.5px;color:var(--text-faint,#9A9CA2);margin-top:1px}
+
+  h2.sec{font-size:13.5px;font-weight:700;margin:22px 0 3px}
+  p.sub{font-size:11.5px;color:var(--text-muted,#6E7177);margin:0 0 8px}
+
+  /* pedigree */
+  .pedwrap{margin-top:8px;border:1px solid var(--border,#E8E5E0);border-radius:6px;
+    background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
+  .ped{position:relative;margin:12px}
+  .ped svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .box{position:absolute;border:1px solid var(--border,#E8E5E0);border-radius:4px;
+    background:#fff;padding:4px 7px;overflow:hidden;display:flex;
+    flex-direction:column;justify-content:center}
+  .box .bn{font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .box .bm{font-size:9px;color:var(--text-muted,#6E7177);line-height:1.3;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .box.g0{border-color:var(--accent,#8B1A1A);border-width:1.5px}
+  .box.empty{border-style:dashed;background:transparent}
+  .box.empty .bn{color:var(--text-faint,#9A9CA2);font-weight:400}
+  .scrollnote{font-size:11px;color:var(--text-faint,#9A9CA2);margin-top:6px}
+
+  /* ask / footer */
+  .ask{margin:22px 16px 0;border:1px solid var(--border,#E8E5E0);border-radius:6px;
+    background:#fff;padding:13px 15px;font-size:13px;line-height:1.5}
+  .ask b{display:block;margin-bottom:2px}
+  .ask span{color:var(--text-muted,#6E7177)}
+  .foot{margin-top:22px;background:var(--panel,#F4F2EF);
+    border-top:1px solid var(--border,#E8E5E0);padding:16px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .foot .pw{font-size:11.5px;color:var(--text-faint,#9A9CA2);white-space:nowrap}
+  .foot img{height:30px;display:block}
+  .foot .r{margin-left:auto;font-size:11px;color:var(--text-faint,#9A9CA2);
+    font-variant-numeric:tabular-nums;text-align:right}
+  .err{padding:40px 20px;text-align:center;color:var(--text-muted,#6E7177);font-size:14px}
+  .err b{display:block;font-size:16px;color:var(--text,#222428);margin-bottom:6px}
+  @media (max-width:520px){
+    .tiles{grid-template-columns:1fr 1fr}
+    .aname{font-size:19px}
+    .mid{gap:10px}
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="root"><div class="err">Loading pedigree…</div></div>
+<script>
+(function () {
+  var R = document.getElementById("root");
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function fail(msg, detail) {
+    R.innerHTML = '<div class="err"><b>' + esc(msg) + "</b>" + esc(detail || "") + "</div>";
+  }
+  function unb64(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), u8 = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  function decode(payload) {
+    var kind = payload.charAt(0), body = payload.slice(1), u8 = unb64(body);
+    if (kind === "p") return Promise.resolve(JSON.parse(new TextDecoder().decode(u8)));
+    if (kind !== "z") return Promise.reject(new Error("unknown payload"));
+    if (typeof DecompressionStream !== "function")
+      return Promise.reject(new Error("This browser cannot open compressed links."));
+    return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip")))
+      .text().then(JSON.parse);
+  }
+
+  function pct(v, dp) { return v == null ? "—" : Number(v).toFixed(dp == null ? 1 : dp) + "%"; }
+
+  function donut(d) {
+    var R0 = 40, K = 2 * Math.PI * R0, off = 0, tot = 0, segs = "";
+    (d.f || []).forEach(function (p) {
+      var v = Math.max(0, Math.min(p.b, 100 - tot));
+      tot += v;
+      var len = (K * v) / 100;
+      segs += '<circle cx="56" cy="56" r="' + R0 + '" stroke="' + esc(p.c) +
+        '" stroke-dasharray="' + len + " " + (K - len) + '" stroke-dashoffset="' + -off + '"/>';
+      off += len;
+    });
+    return '<div class="dn"><svg viewBox="0 0 112 112" role="img" aria-label="Foundation ancestry">' +
+      '<g transform="rotate(-90 56 56)" fill="none" stroke-width="14">' +
+      '<circle cx="56" cy="56" r="' + R0 + '" stroke="var(--border-strong,#D8D4CD)" stroke-opacity=".5"/>' +
+      segs + "</g>" +
+      '<text x="56" y="54" text-anchor="middle" class="big">' + tot.toFixed(1) + "%</text>" +
+      '<text x="56" y="70" text-anchor="middle" class="sm">foundation</text></svg></div>';
+  }
+
+  function ftable(d) {
+    var rows = "";
+    (d.f || []).forEach(function (p) {
+      rows += "<tr><td class='a'><span class='swatch' style='background:" + esc(p.c) + "'></span>" +
+        esc(p.sn || p.n) + "</td><td>" + pct(p.b) + "</td><td>" +
+        (p.r == null ? "—" : (p.r / 100).toFixed(2)) + "</td><td>" + (p.o == null ? "—" : p.o) +
+        "</td><td>" + (p.cl ? "Gen " + esc(p.cl) : "—") + "</td></tr>";
+      if (p.g) rows += "<tr><td class='genline' colspan='5'>In generations: " + esc(p.g) + "</td></tr>";
+    });
+    if (d.o != null)
+      rows += "<tr><td class='a'><span class='swatch' style='background:var(--border-strong,#D8D4CD)'></span>" +
+        "All other ancestors</td><td>" + pct(d.o) + "</td><td>—</td><td>—</td><td>—</td></tr>";
+    return '<div class="ftb"><table class="t"><thead><tr><th class="a">Foundation</th>' +
+      "<th>Blood %</th><th>Relation</th><th>Times</th><th>Closest</th></tr></thead>" +
+      "<tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function tiles(d) {
+    var k = d.k || [0, 0];
+    return '<div class="tiles">' +
+      '<div class="tile"><div class="k">COI</div><div class="v">' + pct(d.c, 2) +
+        '</div><div class="s">sire × dam kinship</div></div>' +
+      '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
+        esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>' +
+      '<div class="tile"><div class="k">Offspring recorded</div><div class="v">' + esc(k[0]) +
+        '</div><div class="s">' + esc(k[1]) + " still active</div></div></div>";
+  }
+
+  function others(d) {
+    if (!d.t || !d.t.length) return "";
+    var rows = "";
+    d.t.forEach(function (o, i) {
+      rows += "<tr><td class='a'>" + (i + 1) + "</td><td class='a'>" + esc(o.n) +
+        "</td><td>" + pct(o.r) + "</td><td>" + pct(o.b) + "</td><td>" + esc(o.o) + "×</td></tr>";
+    });
+    return '<h2 class="sec">Other ancestors this animal concentrates</h2>' +
+      '<p class="sub">Ranked by relationship. Foundation animals are left out.</p>' +
+      '<table class="t"><thead><tr><th class="a">Rank</th><th class="a">Ancestor</th>' +
+      "<th>Rel. coef.</th><th>Blood %</th><th>Occ.</th></tr></thead><tbody>" + rows +
+      "</tbody></table>";
+  }
+
+  function pedigree(d) {
+    var slots = d.p || [], g = d.g || 5;
+    var COLW = 156, GAP = 22, BOXH = 34, PITCH = 40;
+    var leaves = Math.pow(2, g);
+    var H = leaves * PITCH, W = (g + 1) * COLW + g * GAP;
+
+    // y centre of every node, deepest level first then averaged upward
+    var y = [];
+    for (var L = g; L >= 0; L--) {
+      var n = Math.pow(2, L);
+      y[L] = new Array(n);
+      for (var i = 0; i < n; i++)
+        y[L][i] = L === g ? i * PITCH + PITCH / 2 : (y[L + 1][2 * i] + y[L + 1][2 * i + 1]) / 2;
+    }
+    function x(L) { return L * (COLW + GAP); }
+
+    var boxes = "", wires = "";
+    for (var L2 = 0; L2 <= g; L2++) {
+      var cnt = Math.pow(2, L2), base = cnt - 1;
+      for (var j = 0; j < cnt; j++) {
+        var s = slots[base + j], cy = y[L2][j], top = cy - BOXH / 2;
+        var cls = "box" + (L2 === 0 ? " g0" : "") + (s ? "" : " empty");
+        var inner;
+        if (!s) inner = '<div class="bn">not recorded</div>';
+        else {
+          var meta = [];
+          if (s[1]) meta.push(esc(s[1]));
+          if (s[2] != null) meta.push("COI " + Number(s[2]).toFixed(2) + "%");
+          inner = '<div class="bn">' + esc(s[0]) + "</div>" +
+            (meta.length ? '<div class="bm">' + meta.join(" · ") + "</div>" : "");
+        }
+        boxes += '<div class="' + cls + '" style="left:' + x(L2) + "px;top:" + top +
+          "px;width:" + COLW + "px;height:" + BOXH + 'px">' + inner + "</div>";
+
+        // elbow out to this node's two parents
+        if (L2 < g) {
+          var sx = x(L2) + COLW, mx = sx + GAP / 2, cx = x(L2 + 1);
+          var ya = y[L2 + 1][2 * j], yb = y[L2 + 1][2 * j + 1];
+          wires += '<path d="M' + sx + " " + cy + "H" + mx + "M" + mx + " " + ya + "V" + yb +
+            "M" + mx + " " + ya + "H" + cx + "M" + mx + " " + yb + "H" + cx + '"/>';
+        }
+      }
+    }
+    return '<h2 class="sec">Pedigree</h2>' +
+      '<p class="sub">' + g + " generations.</p>" +
+      '<div class="pedwrap"><div class="ped" style="width:' + W + "px;height:" + H + 'px">' +
+      '<svg class="wires" viewBox="0 0 ' + W + " " + H + '" fill="none" ' +
+      'stroke="var(--border-strong,#D8D4CD)" stroke-width="1">' + wires + "</svg>" +
+      boxes + "</div></div>" +
+      '<div class="scrollnote">Scroll sideways to follow the lines back.</div>';
+  }
+
+  function render(d) {
+    var b = d.b || {}, a = d.a || {};
+    var lsrc = b.l || b.lu || "";
+    var logo = lsrc ? '<img src="' + esc(lsrc) + '" alt="">' : "";
+    var par = a.s || a.dm
+      ? esc(a.s || "") + (a.s && a.dm ? "<s>×</s>" : "") + esc(a.dm || "") +
+        (a.s && a.dm ? "" : "<em>" + (a.s ? " · dam not recorded" : "sire not recorded") + "</em>")
+      : "<em>no sire or dam recorded</em>";
+    var head = '<div class="bhead">' + logo +
+      '<div><div class="bname">' + esc(b.n || "Herd Book") + "</div>" +
+      (b.s ? '<div class="bsub">' + esc(b.s) + "</div>" : "") +
+      '</div><div class="bspc"></div><div class="bdate">Pedigree<br>' + esc(d.d || "") + "</div></div>";
+    var body = '<div class="pad">' +
+      '<div class="idrow">' + (a.x ? '<span class="role">' + esc(a.x) + "</span>" : "") +
+        (a.r ? '<span class="reg">Reg ' + esc(a.r) + "</span>" : "") +
+        (a.bd ? '<span class="reg">' + esc(a.bd) + "</span>" : "") +
+        (a.st ? '<span class="reg">' + esc(a.st) + "</span>" : "") + "</div>" +
+      '<div class="aname">' + esc(a.n) + "</div>" +
+      '<div class="apar">' + par + "</div>" +
+      '<div class="mid">' + donut(d) + ftable(d) + "</div>" +
+      tiles(d) + others(d) + pedigree(d) + "</div>";
+    var ask = '<div class="ask"><b>Want more on this animal?</b>' +
+      "<span>Get in touch with " + esc(b.n || "the breeder") +
+      ". Full records, matings and deeper pedigrees are kept in LineBred.</span></div>";
+    var foot = '<div class="foot"><span class="pw">Powered by</span>' +
+      '<img src="logo.png" alt="LineBred">' +
+      '<span class="r">' + (d.g || 5) + " generations · pedigree analysis</span></div>";
+    R.innerHTML = head + body + ask + foot;
+    document.title = a.n + " · " + (b.n || "LineBred");
+  }
+
+  var payload = "zH4sIAAAAAAACA6VVYW_iRhT8K6vXL620uPt29-2u_c2AryHYpjKmaYrygUCOnMqRE5Ao0in_vdq1Ddwlqa6qkIIU5s2bNzOGr_AECXJYQ0IcVpCAFNL0UPaEBQ63kHyFLSRwudh9XmzZxd3u7uPDbrUHDntIINts7rb728fdmrOrxf7-03Z9eNgChw0k4N8eIYHb3WK7-nV_v9jd9TYP64foy3YNLxwWHXm_z9KqvphVzAhBwGEHCaCV0kgVexVeF8bW9ITuoQYOz37qcbPxMg6QQLo8fHq6a0VNK1ak1bjjvFTWj6w-N5uK0XTKxqzuV6PZlGljvJQlJILDcg2J4rBaQ6IVh78hmQsubjh8hGTeSA3Ew0mZ5kNmvUN7_19rD_cQWOBpsfu511ssl3fbwy-NgygjCjdJFemYwwMkhsNyA4kOxoM-3HNG_o893LNnDS-83TY4LhtezJhW3UKtdqt24U_4QaX04fUqwrBKfr-KPUt4uQmfWeJwON72tm87SMhFOtCTCGPY6XvTzmZEvDlwzm9tG7UykQtoSd-i67qhH0yKIi2HzOJpQr47MRgfB5xs8NJF6syfMHHD4Qsk8_nr9p2aJ274_B1b0GilUCNwNJHTHviOG2jIWG2xpXttAWqKSSsBHFVkYg96-3LURCJWEjhiJJwHjkdFf5LXrB71s7BTmmuPpJgwFt0JecHSshxl7Cqri0mVBS4VO40dojWu1aUbHxRajNGfaCNDwYv2xHCEc8DBxRgHR1Ccaf8-A5RGNnpQRSgDVZaPR9WY5el0yoYqeCoVKTIuLHTm7L7ydCDOWvXkYt2qb1GTkuXp8JrVTMrZyQXXuVANOwNYMfqTSZp6EFqlyLqTVcNJkU3r0aD1TAUQaUdEXYZvPJc21tqQz0a3FwanWkc9zNsVkxXW6HAhyWMfzr9RNJFBRYGI8EhUTa7TnElPomIrlETgNrLmx_V8Ex7KcJcQvlEixKdDo4aTknXZVFcsNBilkgIFcIqk8qDL2fDabzx-KDVwFeE7mZnf28wkYmf0oK14fza9KNKSKVN2INGCBBd8DueR-QhJ5EG5QjT-R6p5SEf5H1nlGWumLrpYVduQhujMIX8LaCljoZvHTgWjQ3taWIEhC-ekdsBdZII7TQohTZ-VE1rI2AUKHUy-zK6ynPWzvJiUNXAgH7gj4JK6WpwC91kKKUKxvAhqAyhT9tukyP4CDjKOpZYyBOTwJOG0QRohhG4QDUPjazrOKuZ8fp7AidAX0a343078aG8HQWueMf89oK0RdM4y7Xccl5X3k9BpVMCliOIGcJWWU1ZXTeEK76glFMIA1xHp_8DhO-ufC0GOpDn24l9eNy__AAetBNAfCQAA";
+  if (!payload) return fail("Nothing to show", "This link is missing its pedigree data.");
+  decode(payload).then(function (d) {
+    if (!d || !d.a || !d.a.n) throw new Error("bad payload");
+    render(d);
+  }).catch(function (e) {
+    fail("That link could not be opened", String(e && e.message ? e.message : e));
+  });
+})();
+</script>
+</body>
+</html>

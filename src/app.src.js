@@ -11718,6 +11718,30 @@ Error generating stack: ` +
         });
     return Promise.resolve("p" + b64(bytes));
   }
+  var lbShortIdx = null;
+  function lbShortLink(dir, id) {
+    if (!id) return Promise.resolve(null);
+    if (!lbShortIdx)
+      lbShortIdx = fetch(dir + "p/index.json", { cache: "no-cache" })
+        .then(function (r) {
+          return r.ok ? r.json() : null;
+        })
+        .then(function (j) {
+          var set = Object.create(null);
+          ((j && j.ids ? j.ids : []).forEach(function (x) {
+            set[String(x)] = 1;
+          }),
+            (lbShortIdx = Promise.resolve(set)));
+          return set;
+        })
+        .catch(function () {
+          var e = Object.create(null);
+          return ((lbShortIdx = Promise.resolve(e)), e);
+        });
+    return lbShortIdx.then(function (set) {
+      return set && set[id] ? dir + "p/" + id + ".html" : null;
+    });
+  }
   function AnimalStdCard(P) {
     var E = b.default.createElement;
     var s = P.name,
@@ -11889,10 +11913,16 @@ Error generating stack: ` +
     }
     function doShare() {
       setShMsg("Building…");
-      lbEncodeSnap(buildSnap())
-        .then(function (payload) {
-          var base = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "") + "share.html";
-          var url = base + "#" + payload;
+      var dir = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "");
+      var id = (h && h.regNum ? String(h.regNum) : "").trim();
+      lbShortLink(dir, id)
+        .then(function (short) {
+          if (short) return short;
+          return lbEncodeSnap(buildSnap()).then(function (payload) {
+            return dir + "share.html#" + payload;
+          });
+        })
+        .then(function (url) {
           var br = lbBrandRead();
           var msg = br.name + " sent you a LineBred pedigree on " + s;
           if (navigator.share)

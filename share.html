@@ -256,7 +256,8 @@
 
   function render(d) {
     var b = d.b || {}, a = d.a || {};
-    var logo = b.l ? '<img src="' + esc(b.l) + '" alt="">' : "";
+    var lsrc = b.l || b.lu || "";
+    var logo = lsrc ? '<img src="' + esc(lsrc) + '" alt="">' : "";
     var par = a.s || a.dm
       ? esc(a.s || "") + (a.s && a.dm ? "<s>×</s>" : "") + esc(a.dm || "") +
         (a.s && a.dm ? "" : "<em>" + (a.s ? " · dam not recorded" : "sire not recorded") + "</em>")
