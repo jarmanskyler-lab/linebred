@@ -75,7 +75,12 @@ function pageFor(tpl, snap, brand) {
 
 (async () => {
   const data = JSON.parse(fs.readFileSync(path.join(ROOT, "data.json"), "utf8"));
-  let actives = data.animals.filter((r) => r.st === "Active" && r.n);
+  // "Active" means usable for breeding: living, or semen on hand. The
+  // workbook's Breeding Status column spells it three different ways
+  // ("Active", "Active Breeding Bull", "Active Breeding Female"), so
+  // matching that string drops animals. Match what the app itself calls
+  // active instead.
+  let actives = data.animals.filter((r) => r.n && (r.sem || r.liv));
   if (LIMIT > 0) actives = actives.slice(0, LIMIT);
   console.log("active animals to build:", actives.length);
 

@@ -8570,6 +8570,33 @@ Error generating stack: ` +
     return ((0, b.useEffect)(() => (lbBrandSubs.add(t), () => void lbBrandSubs.delete(t)), []), e);
   }
   window.lbBrand = { read: lbBrandRead, write: lbBrandWrite };
+  // Settings live in this browser, so clearing website data wipes them. The
+  // deployment's own brand/brand.json is the fallback, which also means a
+  // fresh device shows the right name before anyone types anything.
+  (function () {
+    try {
+      if (window.localStorage.getItem(LB_BRAND_KEY)) return;
+    } catch {
+      return;
+    }
+    fetch("brand/brand.json", { cache: "no-cache" })
+      .then(function (r) {
+        return r.ok ? r.json() : null;
+      })
+      .then(function (j) {
+        if (!j || !j.name) return;
+        try {
+          if (window.localStorage.getItem(LB_BRAND_KEY)) return;
+        } catch {}
+        lbBrandWrite({
+          name: j.name,
+          subtitle: j.subtitle || "",
+          logo: j.logo || "",
+          logoSm: j.logoSm || j.logo || "",
+        });
+      })
+      .catch(function () {});
+  })();
   function Fm(e) {
     let t = { name: e.n };
     if (
