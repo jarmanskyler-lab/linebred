@@ -8536,6 +8536,39 @@ Error generating stack: ` +
       }
     },
   };
+  var LB_BRAND_KEY = ts + "brand",
+    LB_BRAND_DEFAULT = { name: "Herd Book", subtitle: "", logo: "" },
+    lbBrandSubs = new Set();
+  function lbBrandRead() {
+    try {
+      let e = window.localStorage.getItem(LB_BRAND_KEY);
+      if (!e) return { ...LB_BRAND_DEFAULT };
+      let t = JSON.parse(e);
+      return {
+        name: typeof t.name == "string" && t.name.trim() ? t.name.trim() : LB_BRAND_DEFAULT.name,
+        subtitle: typeof t.subtitle == "string" ? t.subtitle.trim() : "",
+        logo: typeof t.logo == "string" ? t.logo : "",
+      };
+    } catch {
+      return { ...LB_BRAND_DEFAULT };
+    }
+  }
+  function lbBrandWrite(e) {
+    let t = { ...lbBrandRead(), ...e };
+    try {
+      window.localStorage.setItem(LB_BRAND_KEY, JSON.stringify(t));
+    } catch {}
+    return (lbBrandSubs.forEach((n) => {
+      try {
+        n(t);
+      } catch {}
+    }), t);
+  }
+  function useLbBrand() {
+    let [e, t] = (0, b.useState)(lbBrandRead);
+    return ((0, b.useEffect)(() => (lbBrandSubs.add(t), () => void lbBrandSubs.delete(t)), []), e);
+  }
+  window.lbBrand = { read: lbBrandRead, write: lbBrandWrite };
   function Fm(e) {
     let t = { name: e.n };
     if (
@@ -10745,6 +10778,134 @@ Error generating stack: ` +
       });
     return { colors: colors, shorts: shorts, idx: idx, others: others, active: a.name };
   }
+  function DbCard() {
+    var br = useLbBrand();
+    var sMsg = b.useState(""),
+      msg = sMsg[0],
+      setMsg = sMsg[1];
+    var fileRef = b.useRef(null);
+    function note(t) {
+      (setMsg(t),
+        window.setTimeout(function () {
+          setMsg("");
+        }, 2200));
+    }
+    function pickLogo(ev) {
+      var f = ev.target.files && ev.target.files[0];
+      if (((ev.target.value = ""), !f)) return;
+      if (!/^image\//.test(f.type)) return note("That file is not an image.");
+      var rd = new FileReader();
+      ((rd.onload = function () {
+        var im = new Image();
+        ((im.onload = function () {
+          var m = 256,
+            sc = Math.min(1, m / Math.max(im.width, im.height)),
+            w = Math.max(1, Math.round(im.width * sc)),
+            h = Math.max(1, Math.round(im.height * sc)),
+            cv = document.createElement("canvas");
+          ((cv.width = w), (cv.height = h));
+          cv.getContext("2d").drawImage(im, 0, 0, w, h);
+          var url = cv.toDataURL("image/png");
+          if (url.length > 7e5) return note("That image is too large to store. Try a smaller one.");
+          (lbBrandWrite({ logo: url }), note("Logo saved."));
+        }),
+          (im.onerror = function () {
+            note("Could not read that image.");
+          }),
+          (im.src = String(rd.result)));
+      }),
+        (rd.onerror = function () {
+          note("Could not read that file.");
+        }),
+        rd.readAsDataURL(f));
+    }
+    return (0, o.jsxs)("div", {
+      className: "card target-panel db-card",
+      children: [
+        (0, o.jsx)("div", { className: "panel-title", children: "Database" }),
+        (0, o.jsx)("div", {
+          className: "metric-note",
+          style: { marginTop: -2, marginBottom: 10 },
+          children:
+            "What this herd book is called. Used in the app and on any pedigree you share.",
+        }),
+        (0, o.jsxs)("label", {
+          className: "db-field",
+          children: [
+            (0, o.jsx)("span", { children: "Name" }),
+            (0, o.jsx)("input", {
+              autoCorrect: "off",
+              spellCheck: "false",
+              placeholder: "Jarman Herefords",
+              value: br.name === LB_BRAND_DEFAULT.name ? "" : br.name,
+              onChange: function (e) {
+                lbBrandWrite({ name: e.target.value });
+              },
+            }),
+          ],
+        }),
+        (0, o.jsxs)("label", {
+          className: "db-field",
+          children: [
+            (0, o.jsx)("span", { children: "Below the name" }),
+            (0, o.jsx)("input", {
+              autoCorrect: "off",
+              spellCheck: "false",
+              placeholder: "Ellensburg, Washington",
+              value: br.subtitle,
+              onChange: function (e) {
+                lbBrandWrite({ subtitle: e.target.value });
+              },
+            }),
+          ],
+        }),
+        (0, o.jsxs)("div", {
+          className: "db-logo-row",
+          children: [
+            (0, o.jsx)("div", {
+              className: "db-logo-box",
+              children: br.logo
+                ? (0, o.jsx)("img", { src: br.logo, alt: "" })
+                : (0, o.jsx)("span", { children: "no logo" }),
+            }),
+            (0, o.jsxs)("div", {
+              className: "db-logo-btns",
+              children: [
+                (0, o.jsx)("input", {
+                  ref: fileRef,
+                  type: "file",
+                  accept: "image/*",
+                  style: { display: "none" },
+                  onChange: pickLogo,
+                }),
+                (0, o.jsx)("button", {
+                  className: "btn secondary",
+                  onClick: function () {
+                    fileRef.current && fileRef.current.click();
+                  },
+                  children: br.logo ? "Replace logo" : "Add a logo",
+                }),
+                br.logo
+                  ? (0, o.jsx)("button", {
+                      className: "btn secondary",
+                      onClick: function () {
+                        (lbBrandWrite({ logo: "" }), note("Logo removed."));
+                      },
+                      children: "Remove",
+                    })
+                  : null,
+                (0, o.jsx)("div", {
+                  className: "metric-note",
+                  children: "PNG or SVG with a see-through background works best.",
+                }),
+              ],
+            }),
+          ],
+        }),
+        msg ? (0, o.jsx)("div", { className: "metric-note", children: msg }) : null,
+      ],
+    });
+  }
   function FndCard(P) {
     var E = b.default.createElement;
     var pg = P.pg,
@@ -11787,7 +11948,8 @@ Error generating stack: ` +
     pg: pgP,
     setPg: pgS,
   }) {
-    let [g, v] = (0, b.useState)(s),
+    let lbBrandNow = useLbBrand(),
+      [g, v] = (0, b.useState)(s),
       y = d,
       E = c,
       [cTr, setCTr] = (0, b.useState)([]),
@@ -11852,7 +12014,17 @@ Error generating stack: ` +
     return (0, o.jsxs)("div", {
       className: "screen active",
       children: [
-        (0, o.jsx)("div", { className: "breadcrumb", children: "Herd Book \u203A Hereford" }),
+        (0, o.jsxs)("div", {
+          className: "breadcrumb",
+          children: [
+            lbBrandNow.logo
+              ? (0, o.jsx)("img", { className: "crumb-logo", src: lbBrandNow.logo, alt: "" })
+              : null,
+            (0, o.jsx)("b", { children: lbBrandNow.name }),
+            (0, o.jsx)("i", { children: "\u203A" }),
+            "Animal",
+          ],
+        }),
         (0, o.jsxs)("div", {
           className: "search-row",
           children: [
@@ -13836,10 +14008,12 @@ Error generating stack: ` +
         (0, o.jsxs)("div", {
           className: "dash-grid",
           children: [
-        (0, o.jsx)(FndCard, {
-          pg: pgP,
-          setPg: pgS,
-          allAnimals: e,
+        (0, o.jsx)("div", {
+          className: "dash-col",
+          children: [
+            (0, o.jsx)(DbCard, {}, "dbcard"),
+            (0, o.jsx)(FndCard, { pg: pgP, setPg: pgS, allAnimals: e }, "fndcard"),
+          ],
         }),
         (0, o.jsx)("div", { className: "dash-col", children: (0, o.jsx)(DashAttention, {
           onGoToEdit: onEdit,
@@ -21299,7 +21473,24 @@ Rules:
     color: var(--text-muted); text-transform: uppercase; letter-spacing: var(--track-label);
     margin-bottom: var(--s-4);
   }
-  .breadcrumb { font-size: var(--t-xs); color: var(--text-faint); margin-bottom: 6px; }
+  .breadcrumb { font-size: var(--t-xs); color: var(--text-faint); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 7px; }
+  .breadcrumb img.crumb-logo { height: 17px; width: auto; display: block; flex: 0 0 auto; }
+  .db-field { display: block; margin-bottom: 9px; }
+  .db-field > span { display: block; font-size: var(--t-xs); color: var(--text-muted);
+    font-weight: var(--w-semi); margin-bottom: 4px; }
+  .db-field > input { width: 100%; }
+  .db-logo-row { display: flex; align-items: flex-start; gap: 11px; margin-top: 11px; }
+  .db-logo-box { flex: 0 0 auto; width: 54px; height: 54px; border: 1px solid var(--border);
+    border-radius: 6px; background: #fff; display: flex; align-items: center;
+    justify-content: center; overflow: hidden; }
+  .db-logo-box img { max-width: 44px; max-height: 44px; display: block; }
+  .db-logo-box span { font-size: 9px; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-faint); font-weight: var(--w-semi); }
+  .db-logo-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; min-width: 0; }
+  .db-logo-btns .metric-note { flex-basis: 100%; margin: 0; }
+  .breadcrumb b { color: var(--text); font-weight: var(--w-semi); }
+  .breadcrumb i { font-style: normal; color: var(--border-strong); }
 
   /* ---- cards ----------------------------------------------------------- */
   .card {
