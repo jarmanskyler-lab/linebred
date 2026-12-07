@@ -11719,8 +11719,15 @@ Error generating stack: ` +
     return Promise.resolve("p" + b64(bytes));
   }
   var lbShortIdx = null;
-  function lbShortLink(dir, id) {
-    if (!id) return Promise.resolve(null);
+  function lbSlugId(nm) {
+    return String(nm || "")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .toUpperCase();
+  }
+  function lbShortLink(dir, ids) {
+    var want = (ids || []).filter(Boolean);
+    if (!want.length) return Promise.resolve(null);
     if (!lbShortIdx)
       lbShortIdx = fetch(dir + "p/index.json", { cache: "no-cache" })
         .then(function (r) {
@@ -11739,7 +11746,10 @@ Error generating stack: ` +
           return ((lbShortIdx = Promise.resolve(e)), e);
         });
     return lbShortIdx.then(function (set) {
-      return set && set[id] ? dir + "p/" + id + ".html" : null;
+      if (!set) return null;
+      for (var i = 0; i < want.length; i++)
+        if (set[String(want[i])]) return dir + "p/" + want[i] + ".html";
+      return null;
     });
   }
   function AnimalStdCard(P) {
@@ -11914,8 +11924,7 @@ Error generating stack: ` +
     function doShare() {
       setShMsg("Building…");
       var dir = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "");
-      var id = (h && h.regNum ? String(h.regNum) : "").trim();
-      lbShortLink(dir, id)
+      lbShortLink(dir, [(h && h.regNum ? String(h.regNum) : "").trim(), lbSlugId(s)])
         .then(function (short) {
           if (short) return short;
           return lbEncodeSnap(buildSnap()).then(function (payload) {

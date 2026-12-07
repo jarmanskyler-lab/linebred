@@ -49,7 +49,8 @@ function pageFor(tpl, snap, brand) {
     '<meta property="og:description" content="' + esc(desc) + '">\n' +
     '<meta property="og:site_name" content="' + esc(brand.name || "LineBred") + '">\n' +
     '<meta property="og:type" content="profile">\n' +
-    '<meta name="twitter:card" content="summary">\n' +
+    '<meta property="og:image" content="https://jarmanskyler-lab.github.io/linebred/brand/og-card.png">\n' +
+    '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:title" content="' + esc(a.n) + '">\n' +
     '<meta name="twitter:description" content="' + esc(desc) + '">';
 
