@@ -74,15 +74,17 @@
   /* pedigree */
   .pedwrap{margin-top:8px;border:1px solid var(--border,#E8E5E0);border-radius:6px;
     background:#fff;overflow:auto;-webkit-overflow-scrolling:touch}
-  .ped{display:flex;gap:10px;padding:12px;min-width:max-content}
-  .col{display:flex;flex-direction:column;justify-content:space-around;gap:4px}
-  .box{border:1px solid var(--border,#E8E5E0);border-radius:4px;background:#fff;
-    padding:5px 8px;min-width:132px;line-height:1.3}
-  .box .bn{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;max-width:190px}
-  .box .bm{font-size:9.5px;color:var(--text-muted,#6E7177);
-    font-variant-numeric:tabular-nums;white-space:nowrap}
-  .box.g0{border-color:var(--accent,#8B1A1A)}
+  .ped{position:relative;margin:12px}
+  .ped svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .box{position:absolute;border:1px solid var(--border,#E8E5E0);border-radius:4px;
+    background:#fff;padding:4px 7px;overflow:hidden;display:flex;
+    flex-direction:column;justify-content:center}
+  .box .bn{font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .box .bm{font-size:9px;color:var(--text-muted,#6E7177);line-height:1.3;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}
+  .box.g0{border-color:var(--accent,#8B1A1A);border-width:1.5px}
   .box.empty{border-style:dashed;background:transparent}
   .box.empty .bn{color:var(--text-faint,#9A9CA2);font-weight:400}
   .scrollnote{font-size:11px;color:var(--text-faint,#9A9CA2);margin-top:6px}
@@ -104,6 +106,8 @@
   @media (max-width:520px){
     .tiles{grid-template-columns:1fr 1fr}
     .aname{font-size:19px}
+    .mid{gap:10px}
+    .dn{margin:0 auto}
   }
 </style>
 </head>
@@ -200,27 +204,55 @@
   }
 
   function pedigree(d) {
-    var slots = d.p || [], g = d.g || 5, cols = "", idx = 0;
-    for (var lvl = 0; lvl <= g; lvl++) {
-      var n = Math.pow(2, lvl), boxes = "";
-      for (var i = 0; i < n; i++) {
-        var s = slots[idx++];
-        if (!s) boxes += '<div class="box empty"><div class="bn">not recorded</div></div>';
+    var slots = d.p || [], g = d.g || 5;
+    var COLW = 156, GAP = 22, BOXH = 34, PITCH = 40;
+    var leaves = Math.pow(2, g);
+    var H = leaves * PITCH, W = (g + 1) * COLW + g * GAP;
+
+    // y centre of every node, deepest level first then averaged upward
+    var y = [];
+    for (var L = g; L >= 0; L--) {
+      var n = Math.pow(2, L);
+      y[L] = new Array(n);
+      for (var i = 0; i < n; i++)
+        y[L][i] = L === g ? i * PITCH + PITCH / 2 : (y[L + 1][2 * i] + y[L + 1][2 * i + 1]) / 2;
+    }
+    function x(L) { return L * (COLW + GAP); }
+
+    var boxes = "", wires = "";
+    for (var L2 = 0; L2 <= g; L2++) {
+      var cnt = Math.pow(2, L2), base = cnt - 1;
+      for (var j = 0; j < cnt; j++) {
+        var s = slots[base + j], cy = y[L2][j], top = cy - BOXH / 2;
+        var cls = "box" + (L2 === 0 ? " g0" : "") + (s ? "" : " empty");
+        var inner;
+        if (!s) inner = '<div class="bn">not recorded</div>';
         else {
           var meta = [];
           if (s[1]) meta.push(esc(s[1]));
           if (s[2] != null) meta.push("COI " + Number(s[2]).toFixed(2) + "%");
-          boxes += '<div class="box' + (lvl === 0 ? " g0" : "") + '"><div class="bn">' +
-            esc(s[0]) + "</div>" +
-            (meta.length ? '<div class="bm">' + meta.join(" · ") + "</div>" : "") + "</div>";
+          inner = '<div class="bn">' + esc(s[0]) + "</div>" +
+            (meta.length ? '<div class="bm">' + meta.join(" · ") + "</div>" : "");
+        }
+        boxes += '<div class="' + cls + '" style="left:' + x(L2) + "px;top:" + top +
+          "px;width:" + COLW + "px;height:" + BOXH + 'px">' + inner + "</div>";
+
+        // elbow out to this node's two parents
+        if (L2 < g) {
+          var sx = x(L2) + COLW, mx = sx + GAP / 2, cx = x(L2 + 1);
+          var ya = y[L2 + 1][2 * j], yb = y[L2 + 1][2 * j + 1];
+          wires += '<path d="M' + sx + " " + cy + "H" + mx + "M" + mx + " " + ya + "V" + yb +
+            "M" + mx + " " + ya + "H" + cx + "M" + mx + " " + yb + "H" + cx + '"/>';
         }
       }
-      cols += '<div class="col">' + boxes + "</div>";
     }
     return '<h2 class="sec">Pedigree</h2>' +
       '<p class="sub">' + g + " generations.</p>" +
-      '<div class="pedwrap"><div class="ped">' + cols + "</div></div>" +
-      '<div class="scrollnote">Scroll sideways and down to follow the lines.</div>';
+      '<div class="pedwrap"><div class="ped" style="width:' + W + "px;height:" + H + 'px">' +
+      '<svg class="wires" viewBox="0 0 ' + W + " " + H + '" fill="none" ' +
+      'stroke="var(--border-strong,#D8D4CD)" stroke-width="1">' + wires + "</svg>" +
+      boxes + "</div></div>" +
+      '<div class="scrollnote">Scroll sideways to follow the lines back.</div>';
   }
 
   function render(d) {
