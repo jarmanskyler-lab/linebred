@@ -11885,7 +11885,11 @@ Error generating stack: ` +
           s: t[s] || "",
           dm: n[s] || "",
         },
-        c: typeof P.coi == "number" ? Math.round(P.coi * 100) / 100 : null,
+        // No recorded parents means the COI is unknown, not zero. The animal
+        // page already says "no pedigree"; the shared page must not quietly
+        // turn that into 0.00%.
+        c: P.hasPed && typeof P.coi == "number" ? Math.round(P.coi * 100) / 100 : null,
+        ped: !!P.hasPed,
         cg: P.complete,
         dg: P.deep,
         k: [kids.k, kids.ka],

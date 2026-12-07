@@ -25,6 +25,7 @@ const argv = (k, d) => {
 const LIMIT = parseInt(argv("limit", "0"), 10);
 const PORT = argv("port", "8777");
 const BASE = "http://127.0.0.1:" + PORT;
+const SITE = "https://jarmanskyler-lab.github.io/linebred";
 
 const esc = (s) =>
   String(s == null ? "" : s).replace(/[&<>"]/g, (c) =>
@@ -49,7 +50,7 @@ function pageFor(tpl, snap, brand) {
     '<meta property="og:description" content="' + esc(desc) + '">\n' +
     '<meta property="og:site_name" content="' + esc(brand.name || "LineBred") + '">\n' +
     '<meta property="og:type" content="profile">\n' +
-    '<meta property="og:image" content="https://jarmanskyler-lab.github.io/linebred/brand/og-card.png">\n' +
+    '<meta property="og:image" content="' + SITE + "/" + (snap.__card || "brand/og-card.png") + '">\n' +
     '<meta name="twitter:card" content="summary_large_image">\n' +
     '<meta name="twitter:title" content="' + esc(a.n) + '">\n' +
     '<meta name="twitter:description" content="' + esc(desc) + '">';
@@ -127,6 +128,8 @@ function pageFor(tpl, snap, brand) {
     });
   });
 
+  const card = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const brandLogo = (seedBrand && seedBrand.logo) || "";
   const tpl = fs.readFileSync(path.join(ROOT, "share.html"), "utf8");
   fs.mkdirSync(OUT, { recursive: true });
 
@@ -166,6 +169,19 @@ function pageFor(tpl, snap, brand) {
       const re = zlib.gzipSync(Buffer.from(JSON.stringify(snap)), { level: 9 });
       snap.__payload = "z" + re.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
+      // A card of dashes tells a buyer nothing, so animals with no recorded
+      // pedigree keep the generic one.
+      if (snap.ped !== false) {
+        const cardSnap = JSON.parse(JSON.stringify(snap));
+        cardSnap.b.logo = brandLogo;
+        await card.evaluate((d) => { window.__CARD = null; }, null).catch(() => {});
+        await card.goto("file://" + path.join(ROOT, "tools", "card.html"));
+        await card.evaluate((d) => window.fill(d), cardSnap);
+        await card.waitForTimeout(120);
+        fs.mkdirSync(path.join(ROOT, "card"), { recursive: true });
+        await card.screenshot({ path: path.join(ROOT, "card", id + ".png") });
+        snap.__card = "card/" + id + ".png";
+      }
       fs.writeFileSync(path.join(OUT, id + ".html"), pageFor(tpl, snap, brand));
       index.push({ id, n: rec.n, r: rec.r || "" });
       if (i === 0 && logo) {

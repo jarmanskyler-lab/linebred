@@ -5,15 +5,15 @@
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OXH MARK DOMINO 3007 · Jarman Herefords</title>
-<meta name="description" content="Bull · COI 0.00% · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta name="description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
 <meta property="og:title" content="OXH MARK DOMINO 3007">
-<meta property="og:description" content="Bull · COI 0.00% · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta property="og:description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
 <meta property="og:site_name" content="Jarman Herefords">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="https://jarmanskyler-lab.github.io/linebred/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="OXH MARK DOMINO 3007">
-<meta name="twitter:description" content="Bull · COI 0.00% · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta name="twitter:description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
 <link rel="icon" href="favicon-32.png">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -150,7 +150,7 @@
 
   function donut(d) {
     var R0 = 40, K = 2 * Math.PI * R0, off = 0, tot = 0, segs = "";
-    (d.f || []).forEach(function (p) {
+    (d.ped === false ? [] : d.f || []).forEach(function (p) {
       var v = Math.max(0, Math.min(p.b, 100 - tot));
       tot += v;
       var len = (K * v) / 100;
@@ -162,20 +162,23 @@
       '<g transform="rotate(-90 56 56)" fill="none" stroke-width="14">' +
       '<circle cx="56" cy="56" r="' + R0 + '" stroke="var(--border-strong,#D8D4CD)" stroke-opacity=".5"/>' +
       segs + "</g>" +
-      '<text x="56" y="54" text-anchor="middle" class="big">' + tot.toFixed(1) + "%</text>" +
+      '<text x="56" y="54" text-anchor="middle" class="big">' +
+      (d.ped === false ? "—" : tot.toFixed(1) + "%") + "</text>" +
       '<text x="56" y="70" text-anchor="middle" class="sm">foundation</text></svg></div>';
   }
 
   function ftable(d) {
-    var rows = "";
+    var rows = "", known = d.ped !== false;
     (d.f || []).forEach(function (p) {
       rows += "<tr><td class='a'><span class='swatch' style='background:" + esc(p.c) + "'></span>" +
-        esc(p.sn || p.n) + "</td><td>" + pct(p.b) + "</td><td>" +
-        (p.r == null ? "—" : (p.r / 100).toFixed(2)) + "</td><td>" + (p.o == null ? "—" : p.o) +
-        "</td><td>" + (p.cl ? "Gen " + esc(p.cl) : "—") + "</td></tr>";
-      if (p.g) rows += "<tr><td class='genline' colspan='5'>In generations: " + esc(p.g) + "</td></tr>";
+        esc(p.sn || p.n) + "</td><td>" + (known ? pct(p.b) : "—") + "</td><td>" +
+        (!known || p.r == null ? "—" : (p.r / 100).toFixed(2)) + "</td><td>" +
+        (!known || p.o == null ? "—" : p.o) +
+        "</td><td>" + (known && p.cl ? "Gen " + esc(p.cl) : "—") + "</td></tr>";
+      if (known && p.g)
+        rows += "<tr><td class='genline' colspan='5'>In generations: " + esc(p.g) + "</td></tr>";
     });
-    if (d.o != null)
+    if (known && d.o != null)
       rows += "<tr><td class='a'><span class='swatch' style='background:var(--border-strong,#D8D4CD)'></span>" +
         "All other ancestors</td><td>" + pct(d.o) + "</td><td>—</td><td>—</td><td>—</td></tr>";
     return '<div class="ftb"><table class="t"><thead><tr><th class="a">Foundation</th>' +
@@ -186,8 +189,10 @@
   function tiles(d) {
     var k = d.k || [0, 0];
     return '<div class="tiles">' +
-      '<div class="tile"><div class="k">COI</div><div class="v">' + pct(d.c, 2) +
-        '</div><div class="s">sire × dam kinship</div></div>' +
+      '<div class="tile"><div class="k">COI</div><div class="v">' +
+        (d.c == null ? "—" : pct(d.c, 2)) +
+        '</div><div class="s">' +
+        (d.c == null ? "no pedigree recorded" : "sire × dam kinship") + "</div></div>" +
       '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
         esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>' +
       '<div class="tile"><div class="k">Offspring recorded</div><div class="v">' + esc(k[0]) +
@@ -291,7 +296,7 @@
     document.title = a.n + " · " + (b.n || "LineBred");
   }
 
-  var payload = "zH4sIAAAAAAACA8WQTUvDQBRF_0q4bhRedNK0Bt4uWkv9aAuCKIQsJpk0LU4nZZIUofS_yySpO8GdvMWFN3DOm3vEARwQSvCEoMAYidGtH4x8EYGQgY8wYDxJu5PGmxe2WFdW1SDUYDxoXZg6a21J3rusN1tTNpUBQYPhogUjs9Kom3ojbeHrqqyu96bEiSDP8NXH3FvEr8_edLV4XK68UHRy2zMy1ecXGHet1k7dgBHnzfZQDIeAoHYuT4QcLAh52YXq4xOcCBIpYQ1Oeu2gXMYvUy9ywtpto6jZoIPgIO2l78s8L0xz1bchurMEoeolGmxarbsCnXwg3_-Ap_M3bxye4ePQqgF-EczCeDL7EzbtHgIhCA04SQl7cJL8VhzcR8X_TXr6BhkM0OJXAgAA";
+  var payload = "zH4sIAAAAAAACA8WQXUvDMBSG_0p5vVE41XTdLJy76hzzYxsIolB6kTZZN8zSkbZDGPvv0o95J3gngbyQwPM-5xxxAAeEAjwhKDBGYnTrByNfRCBk4CMsGE_S7aT15trpdelUBUIFxoMx2lZZ4wry3mW12dqiLi0IBow2GjAyJ626qTbSad-URXm9twVOBHmGrz7m3iJ-ffamq8XjcuWFoit3PSNTfX6BcdcY01bXYMR5vT3oQQQEtWvzRMjBtjGGsNcKvJam0oS8AAuC6uMTnAgSKWENTnqLwWAZv0y9qO2v2tcoqjfomDhId-n7Ms-1ra_65YjOUhDK7s7NubroXQby_Q94On_zxuEZPg6dGuAXwSyMJ7M_YdPuIxCCUIOTlLAHJ8lve0Q7qPi_k56-ARempd1mAgAA";
   if (!payload) return fail("Nothing to show", "This link is missing its pedigree data.");
   decode(payload).then(function (d) {
     if (!d || !d.a || !d.a.n) throw new Error("bad payload");

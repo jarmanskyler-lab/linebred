@@ -86,20 +86,21 @@ function fill(d) {
   document.getElementById("par").innerHTML =
     a.s || a.dm ? "<b>" + (a.s || "—") + "</b><i>×</i><b>" + (a.dm || "—") + "</b>" : "";
 
-  var st = [];
-  if (d.c != null)
-    st.push('<div class="st"><div class="k">Inbreeding</div><div class="v">' +
-      Number(d.c).toFixed(2) + "<small>%</small></div></div>");
+  var st = [], known = d.ped !== false;
+  st.push('<div class="st"><div class="k">Inbreeding</div><div class="v">' +
+    (d.c == null ? "—" : Number(d.c).toFixed(2) + "<small>%</small>") + "</div></div>");
   (d.f || []).slice(0, 2).forEach(function (f) {
     var col = f.c === "var(--accent)" ? "#8B1A1A" : f.c;
     st.push('<div class="st"><div class="k"><span class="dot" style="background:' + col +
-      '"></span>' + f.sn + '</div><div class="v">' + Number(f.b).toFixed(1) +
-      "<small>% blood</small></div></div>");
+      '"></span>' + f.sn + '</div><div class="v">' +
+      (known ? Number(f.b).toFixed(1) + "<small>% blood</small>" : "—") + "</div></div>");
   });
   document.getElementById("stats").innerHTML = st.join("");
-  document.getElementById("r").textContent =
-    (d.g || 5) + " generations · " + (d.cg != null ? d.cg + " complete" : "");
+  document.getElementById("r").textContent = known
+    ? (d.g || 5) + " generations · " + (d.cg != null ? d.cg + " complete" : "")
+    : "no pedigree recorded";
 }
+window.fill = fill;
 if (window.__CARD) fill(window.__CARD);
 </script>
 </body></html>
