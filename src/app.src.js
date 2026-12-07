@@ -8537,7 +8537,7 @@ Error generating stack: ` +
     },
   };
   var LB_BRAND_KEY = ts + "brand",
-    LB_BRAND_DEFAULT = { name: "Herd Book", subtitle: "", logo: "" },
+    LB_BRAND_DEFAULT = { name: "Herd Book", subtitle: "", logo: "", logoSm: "" },
     lbBrandSubs = new Set();
   function lbBrandRead() {
     try {
@@ -8548,6 +8548,7 @@ Error generating stack: ` +
         name: typeof t.name == "string" && t.name.trim() ? t.name.trim() : LB_BRAND_DEFAULT.name,
         subtitle: typeof t.subtitle == "string" ? t.subtitle.trim() : "",
         logo: typeof t.logo == "string" ? t.logo : "",
+        logoSm: typeof t.logoSm == "string" ? t.logoSm : "",
       };
     } catch {
       return { ...LB_BRAND_DEFAULT };
@@ -10142,6 +10143,7 @@ Error generating stack: ` +
                     setFounders: Z,
                     pg: PG,
                     setPg: SPG,
+                    onGoToEdit: bt,
                   }),
                 w === "browse" &&
                   (0, o.jsx)(oh, {
@@ -10798,16 +10800,20 @@ Error generating stack: ` +
       ((rd.onload = function () {
         var im = new Image();
         ((im.onload = function () {
-          var m = 256,
-            sc = Math.min(1, m / Math.max(im.width, im.height)),
-            w = Math.max(1, Math.round(im.width * sc)),
-            h = Math.max(1, Math.round(im.height * sc)),
-            cv = document.createElement("canvas");
-          ((cv.width = w), (cv.height = h));
-          cv.getContext("2d").drawImage(im, 0, 0, w, h);
-          var url = cv.toDataURL("image/png");
+          function at(m) {
+            var sc = Math.min(1, m / Math.max(im.width, im.height)),
+              w = Math.max(1, Math.round(im.width * sc)),
+              h = Math.max(1, Math.round(im.height * sc)),
+              cv = document.createElement("canvas");
+            ((cv.width = w), (cv.height = h));
+            cv.getContext("2d").drawImage(im, 0, 0, w, h);
+            return cv.toDataURL("image/png");
+          }
+          var url = at(256),
+            sm = at(56);
           if (url.length > 7e5) return note("That image is too large to store. Try a smaller one.");
-          (lbBrandWrite({ logo: url }), note("Logo saved."));
+          (lbBrandWrite({ logo: url, logoSm: sm.length < url.length ? sm : url }),
+            note("Logo saved."));
         }),
           (im.onerror = function () {
             note("Could not read that image.");
@@ -10889,7 +10895,7 @@ Error generating stack: ` +
                   ? (0, o.jsx)("button", {
                       className: "btn secondary",
                       onClick: function () {
-                        (lbBrandWrite({ logo: "" }), note("Logo removed."));
+                        (lbBrandWrite({ logo: "", logoSm: "" }), note("Logo removed."));
                       },
                       children: "Remove",
                     })
@@ -11666,6 +11672,52 @@ Error generating stack: ` +
       ],
     });
   }
+  var LB_SNAP_GENS = 5;
+  function lbChartSlots(root, sire, dam, recOf, kin) {
+    var out = [],
+      cur = [root];
+    for (var lvl = 0; lvl <= LB_SNAP_GENS; lvl++) {
+      var nx = [];
+      for (var i = 0; i < cur.length; i++) {
+        var nm = cur[i];
+        if (!nm) {
+          (out.push(0), nx.push(null, null));
+          continue;
+        }
+        var rc = recOf(nm),
+          sp = sire[nm] || null,
+          dp = dam[nm] || null,
+          co = null;
+        if (rc && typeof rc.preCOI == "number") co = rc.preCOI;
+        else if (sp && dp)
+          try {
+            co = kin(sp, dp) * 100;
+          } catch {}
+        (out.push([nm, (rc && rc.regNum) || "", co == null ? null : Math.round(co * 100) / 100]),
+          nx.push(sp, dp));
+      }
+      cur = nx;
+    }
+    return out;
+  }
+  function lbEncodeSnap(obj) {
+    var json = JSON.stringify(obj),
+      bytes = new TextEncoder().encode(json);
+    function b64(u8) {
+      var s = "";
+      for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+      return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    if (typeof CompressionStream == "function")
+      return new Response(
+        new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip")),
+      )
+        .arrayBuffer()
+        .then(function (ab) {
+          return "z" + b64(new Uint8Array(ab));
+        });
+    return Promise.resolve("p" + b64(bytes));
+  }
   function AnimalStdCard(P) {
     var E = b.default.createElement;
     var s = P.name,
@@ -11770,6 +11822,109 @@ Error generating stack: ` +
       return !skip.has(o.name);
     });
     var sexLab = P.sexLabel;
+    var sSt = b.useState(""),
+      shMsg = sSt[0],
+      setShMsg = sSt[1];
+    var recIdx = b.useMemo(
+      function () {
+        var m = Object.create(null);
+        all.forEach(function (x) {
+          m[x.name] = x;
+        });
+        return m;
+      },
+      [all],
+    );
+    function buildSnap() {
+      var br = lbBrandRead();
+      return {
+        v: 1,
+        g: LB_SNAP_GENS,
+        d: new Date().toISOString().slice(0, 10),
+        b: { n: br.name, s: br.subtitle, l: br.logoSm || br.logo || "" },
+        a: {
+          n: s,
+          r: (h && h.regNum) || "",
+          bd: (h && h.birthDate) || "",
+          x: sexLab || "",
+          st: P.status || "",
+          s: t[s] || "",
+          dm: n[s] || "",
+        },
+        c: typeof P.coi == "number" ? Math.round(P.coi * 100) / 100 : null,
+        cg: P.complete,
+        dg: P.deep,
+        k: [kids.k, kids.ka],
+        f: fper.map(function (p, i) {
+          return {
+            n: p.name,
+            sn: sn(p.name),
+            c: COL[i],
+            b: Math.round(p.blood * 100) / 100,
+            r: Math.round(p.rel * 100) / 100,
+            o: p.occ,
+            cl: p.cl || null,
+            g: p.gens || "",
+          };
+        }),
+        o: Math.round(other * 100) / 100,
+        t: top.slice(0, 5).map(function (x) {
+          return {
+            n: x.name,
+            r: Math.round(x.rel * 10) / 10,
+            b: Math.round(x.blood * 10) / 10,
+            o: x.occ,
+          };
+        }),
+        p: lbChartSlots(
+          s,
+          t,
+          n,
+          function (nm) {
+            return recIdx[nm];
+          },
+          a,
+        ),
+      };
+    }
+    function doShare() {
+      setShMsg("Building…");
+      lbEncodeSnap(buildSnap())
+        .then(function (payload) {
+          var base = location.href.split(/[?#]/)[0].replace(/[^/]*$/, "") + "share.html";
+          var url = base + "#" + payload;
+          var br = lbBrandRead();
+          var msg = br.name + " sent you a LineBred pedigree on " + s;
+          if (navigator.share)
+            return navigator
+              .share({ title: s, text: msg, url: url })
+              .then(function () {
+                setShMsg("");
+              })
+              .catch(function () {
+                setShMsg("");
+              });
+          return (navigator.clipboard && navigator.clipboard.writeText
+            ? navigator.clipboard.writeText(msg + "\n" + url)
+            : Promise.reject()
+          )
+            .then(function () {
+              setShMsg("Link copied");
+              window.setTimeout(function () {
+                setShMsg("");
+              }, 2500);
+            })
+            .catch(function () {
+              (window.prompt("Copy this link", url), setShMsg(""));
+            });
+        })
+        .catch(function (err) {
+          setShMsg("Could not build the link");
+          window.setTimeout(function () {
+            setShMsg("");
+          }, 3000);
+        });
+    }
     return E(
       "div",
       { className: "pl-card pl-card-static" + (P.tone === "dam" ? " pl-card-dam" : "") },
@@ -11780,6 +11935,31 @@ Error generating stack: ` +
         h && h.regNum ? E("span", { className: "pl-reg" }, "Reg " + h.regNum) : null,
         h && h.birthDate ? E("span", { className: "pl-reg" }, h.birthDate) : null,
         P.status ? E("span", { className: "pl-reg" }, P.status) : null,
+        P.showActions
+          ? E(
+              "span",
+              { className: "pl-acts" },
+              shMsg ? E("span", { className: "pl-actmsg" }, shMsg) : null,
+              P.onEdit
+                ? E(
+                    "button",
+                    {
+                      type: "button",
+                      className: "pl-act",
+                      onClick: function () {
+                        P.onEdit(s);
+                      },
+                    },
+                    "Edit",
+                  )
+                : null,
+              E(
+                "button",
+                { type: "button", className: "pl-act pl-act-share", onClick: doShare },
+                "Share",
+              ),
+            )
+          : null,
       ),
       E("div", { className: "pl-name" }, s + (h && h.isStub ? " (stub)" : "")),
       hasPar
@@ -11947,6 +12127,7 @@ Error generating stack: ` +
     setFounders: c,
     pg: pgP,
     setPg: pgS,
+    onGoToEdit: onEditAnimal,
   }) {
     let lbBrandNow = useLbBrand(),
       [g, v] = (0, b.useState)(s),
@@ -12082,6 +12263,8 @@ Error generating stack: ` +
                   coi: T,
                   complete: M.fullThrough,
                   deep: U,
+                  showActions: !0,
+                  onEdit: onEditAnimal,
                 }),
                 (0, o.jsxs)("div", {
                   className: "card pedigree-panel",
@@ -21476,6 +21659,14 @@ Rules:
   .breadcrumb { font-size: var(--t-xs); color: var(--text-faint); margin-bottom: 6px;
     display: flex; align-items: center; gap: 7px; }
   .breadcrumb img.crumb-logo { height: 17px; width: auto; display: block; flex: 0 0 auto; }
+  .pl-acts { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+  .pl-actmsg { font-size: var(--t-xs); color: var(--text-faint); white-space: nowrap; }
+  .pl-act { border: 1px solid var(--border-strong); background: #fff; color: var(--text);
+    border-radius: 5px; padding: 4px 11px; font: inherit; font-size: var(--t-xs);
+    font-weight: var(--w-semi); cursor: pointer; white-space: nowrap; }
+  .pl-act:hover { border-color: var(--text-muted); }
+  .pl-act-share { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pl-act-share:hover { border-color: var(--accent); filter: brightness(1.08); }
   .db-field { display: block; margin-bottom: 9px; }
   .db-field > span { display: block; font-size: var(--t-xs); color: var(--text-muted);
     font-weight: var(--w-semi); margin-bottom: 4px; }
