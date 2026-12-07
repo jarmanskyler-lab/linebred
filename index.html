@@ -47,7 +47,7 @@
 
 <script>
   // Bump this when data.json is regenerated so phones pick up the new copy.
-  window.__LINEBRED_DATA_VERSION = "20261126-sharp";
+  window.__LINEBRED_DATA_VERSION = "20261207-80a5d8f1";
   window.addEventListener("error", function (e) {
     var b = document.getElementById("boot");
     if (b && !b.dataset.gone) {
@@ -76,7 +76,28 @@
   })();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        if (!reg) return;
+        // Check on every load and whenever the app is brought back to the
+        // front, so a phone that keeps the tab open still notices a release.
+        var poke = function () {
+          if (document.visibilityState === "visible") reg.update().catch(function () {});
+        };
+        (poke(), document.addEventListener("visibilitychange", poke));
+      }).catch(function () {});
+
+      // A new worker taking over does not change the page already on screen:
+      // it keeps running the old bundle until something reloads it. Without
+      // this, a deploy shows up only after the user clears their cache.
+      // Only on an update. On a first visit the worker claims the page for
+      // the first time, which fires the same event but has nothing new to
+      // show — reloading there would just load the app twice.
+      var hadController = !!navigator.serviceWorker.controller,
+        reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (!hadController || reloading) return;
+        ((reloading = true), window.location.reload());
+      });
     });
   }
 </script>
