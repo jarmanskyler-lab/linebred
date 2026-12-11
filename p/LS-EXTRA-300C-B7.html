@@ -5,15 +5,15 @@
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LS EXTRA 300C B7 · Jarman Herefords</title>
-<meta name="description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta name="description" content="Bull · 77th 0.0% · 43rd 0.0% · Pedigree: 0 generations · 0 of 2,046 · 2,046 unresolved slots">
 <meta property="og:title" content="LS EXTRA 300C B7">
-<meta property="og:description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta property="og:description" content="Bull · 77th 0.0% · 43rd 0.0% · Pedigree: 0 generations · 0 of 2,046 · 2,046 unresolved slots">
 <meta property="og:site_name" content="Jarman Herefords">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="https://jarmanskyler-lab.github.io/linebred/brand/og-card.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LS EXTRA 300C B7">
-<meta name="twitter:description" content="Bull · 77th 0.0% · 43rd 0.0% · 5-generation pedigree">
+<meta name="twitter:description" content="Bull · 77th 0.0% · 43rd 0.0% · Pedigree: 0 generations · 0 of 2,046 · 2,046 unresolved slots">
 <link rel="icon" href="favicon-32.png">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -146,6 +146,13 @@
       .text().then(JSON.parse);
   }
 
+  // pt = [traced generations, slots filled, slots in 10 generations, unresolved]
+  function traceLine(pt) {
+    if (!pt) return "";
+    var n = function (v) { return Number(v).toLocaleString("en-US"); };
+    return pt[0] + (pt[0] === 1 ? " generation" : " generations") + " · " + n(pt[1]) + " of " + n(pt[2]) + " · " +
+      (pt[3] ? n(pt[3]) + (pt[3] === 1 ? " unresolved slot" : " unresolved slots") : pt[1] === 0 ? "no parents on record at AHA" : "AHA complete");
+  }
   function pct(v, dp) { return v == null ? "—" : Number(v).toFixed(dp == null ? 1 : dp) + "%"; }
 
   function donut(d) {
@@ -193,8 +200,12 @@
         (d.c == null ? "—" : pct(d.c, 2)) +
         '</div><div class="s">' +
         (d.c == null ? "no pedigree recorded" : "sire × dam kinship") + "</div></div>" +
-      '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
-        esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>' +
+      (d.pt
+        ? '<div class="tile"><div class="k">Pedigree</div><div class="v">' +
+          esc(d.pt[0] + (d.pt[0] === 1 ? " generation" : " generations")) + '</div><div class="s">' +
+          esc(traceLine(d.pt).split(" · ").slice(1).join(" · ")) + "</div></div>"
+        : '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
+          esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>') +
       '<div class="tile"><div class="k">Offspring recorded</div><div class="v">' + esc(k[0]) +
         '</div><div class="s">' + esc(k[1]) + " still active</div></div></div>";
   }
@@ -296,7 +307,7 @@
     document.title = a.n + " · " + (b.n || "LineBred");
   }
 
-  var payload = "zH4sIAAAAAAACA8WQT0vDQBTEv8oyXhRedNNUA--W_qNoVaiKQshhk03T4nZTNkkRSr-7JGk9efAmCzvwlv3NvDlgD_YJBfiWoMEYyMGd5w88GYKQgg-wYNwrt1VWzHOXr0qnKxAqMKbG5LZKG1eQeFfVemOLurQgGDBaacBInbL6plorl3umLMrrnS1wJKgzfPEiph-vy0gEUo7FqDV2_f9U9_oFxqgxprWtwYiyerPPTyFA0NtWj4QMbBtjCLtcg1fKVDkhK8CSoHv5BMeSZEJYgeM-wWO0fBCT56doMRFh61-10zCs1-iY2Ct36Xkqy3JbX_XFyC6lJJTdnZmzddFnOZHHP-DJ_E0MgzN8GDh9gl_4syC6nf0Jm3QPvpSEGhwnhB04jn_rEO2S8v9OcvwG4fts414CAAA";
+  var payload = "zH4sIAAAAAAACA8WQXUvDMBSG_0p4vVE41bT7KOSu-2LoVJiKQulF2mTdMEtL2g5h7L9L280rL7yTwHnhhDznOTniAOETcogRQUEg4MHY8wPP90FIIY6wELiXbi8tW2qnN4VTFQgVBObGaFuljcuJvctqu7N5XVgQDATaaCCQOmnVXbWVTnumyIvb0uY4EeQFvnph84_XdcQGnE_ZJATB9e9T1ecXBCaNMe3YGgJRVu8O-iwBgtq3eSJkELYxhlBqBbGRptKELIfgBNVHWUPEnDgFfDjuSkL47HsJYQMR91qP0fqBzZ6fotWMha1U1XbDsN6iG4SDdNeeJ7NM2_qm_y3eqXNC0dXMXHzyXvBMnv6AZ8s3Nhxc4MOBU2f4lb8YRKPFn7BJd-FzTmiXSwglRBz_9rFol-T_d5LTN5VOOQ9zAgAA";
   if (!payload) return fail("Nothing to show", "This link is missing its pedigree data.");
   decode(payload).then(function (d) {
     if (!d || !d.a || !d.a.n) throw new Error("bad payload");

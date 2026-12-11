@@ -5,15 +5,15 @@
 <base href="../">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SC MARK ARTHUR S5 · Jarman Herefords</title>
-<meta name="description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<meta name="description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · Pedigree: 10 generations · 2,018 of 2,046 · AHA complete">
 <meta property="og:title" content="SC MARK ARTHUR S5">
-<meta property="og:description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<meta property="og:description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · Pedigree: 10 generations · 2,018 of 2,046 · AHA complete">
 <meta property="og:site_name" content="Jarman Herefords">
 <meta property="og:type" content="profile">
 <meta property="og:image" content="https://jarmanskyler-lab.github.io/linebred/card/16781534.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SC MARK ARTHUR S5">
-<meta name="twitter:description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · 5-generation pedigree">
+<meta name="twitter:description" content="Bull · Reg 16781534 · COI 11.86% · 77th 12.5% · 43rd 12.5% · Pedigree: 10 generations · 2,018 of 2,046 · AHA complete">
 <link rel="icon" href="favicon-32.png">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -146,6 +146,13 @@
       .text().then(JSON.parse);
   }
 
+  // pt = [traced generations, slots filled, slots in 10 generations, unresolved]
+  function traceLine(pt) {
+    if (!pt) return "";
+    var n = function (v) { return Number(v).toLocaleString("en-US"); };
+    return pt[0] + (pt[0] === 1 ? " generation" : " generations") + " · " + n(pt[1]) + " of " + n(pt[2]) + " · " +
+      (pt[3] ? n(pt[3]) + (pt[3] === 1 ? " unresolved slot" : " unresolved slots") : pt[1] === 0 ? "no parents on record at AHA" : "AHA complete");
+  }
   function pct(v, dp) { return v == null ? "—" : Number(v).toFixed(dp == null ? 1 : dp) + "%"; }
 
   function donut(d) {
@@ -193,8 +200,12 @@
         (d.c == null ? "—" : pct(d.c, 2)) +
         '</div><div class="s">' +
         (d.c == null ? "no pedigree recorded" : "sire × dam kinship") + "</div></div>" +
-      '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
-        esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>' +
+      (d.pt
+        ? '<div class="tile"><div class="k">Pedigree</div><div class="v">' +
+          esc(d.pt[0] + (d.pt[0] === 1 ? " generation" : " generations")) + '</div><div class="s">' +
+          esc(traceLine(d.pt).split(" · ").slice(1).join(" · ")) + "</div></div>"
+        : '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
+          esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>') +
       '<div class="tile"><div class="k">Offspring recorded</div><div class="v">' + esc(k[0]) +
         '</div><div class="s">' + esc(k[1]) + " still active</div></div></div>";
   }
@@ -296,7 +307,7 @@
     document.title = a.n + " · " + (b.n || "LineBred");
   }
 
-  var payload = "zH4sIAAAAAAACA81WTW8bRwz9Kwv2kgLj7ZAznI-9SdEmViJLgSQnSA0fFFuxgzpyIMtBgCD_vSBnJflD7amHXmxDeks-Pj6-9U_4Dg0auIKGDVxCA2QpHCEd2QgGPkHzE1bQwJvF-utiVR0v18vPt-vLOzBwBw20NzfL1d2n-_WVqT4s7q6_rK42tyswcAMNyK97aODTerG6_OPuerFeHt3cXt3W31ZX8MvAYlt89rI66U3fVr3p_Ph0Ws0YDKyhAQwxITsvRIQa5uiPbD5C-eQHNNC_v7kRJhtooHex-fJ92fGaTav-8PW24DFZBAOXX8s3J8PZrDQcVseMLFwuoEGsUzDwbXkJzWZ9vzRwcQVNMHAp4ngDf0FzRobODXyG5qxQ1zKDybg3GlRRFLuTT2PcXIMWhe-L9Yujo8XFxXK1-b0oilSzDuh8bZOBW2i8gYsb_XUFDfjNtalYfoTNdfWD4Jfpur3cNRscn1bebRt6t77sGv6Gr1yPXz1vxait6GkrbXCu30U2sNnNdlDENTQh1VGrs9WncEvvkLblCRYaB554uPYYO7RPHZr4MXpwXPXb0agtDSKmDh_-Ab8nM5icDMeTKobYPcI1PX7k3MA3aM7ODppxb0Q1ybk5OywOBsRkcwKDrg6pwx3QBAMFG3MGE2tU3HMl0HNm76wWS6SgwwN1yEIPUZDvPlS4BYWUFYSJAgu3VGed4ZCe6IPNFqWrrRU1n1fiu46bt8rNYcSMCAZjHaMO2n8waJJSKWN20Wul5HdDdgbuW0SSUkgxOUdgUod6Nx2OX7az2ZY_e68tAyflmGqbBTfaTchBJ8TskvWspJLrZFBIO5-3FSqIiKKVBCGqLXcD9tvRyWQ816tC5kKLbKTwYMLHciWrrKyz2WcCw3XQaoduNGbvAxMY9DXG3SY7SQUmemWONgZfOtJTvTRdPHNAx1qI3a7QdPKxN6pIirgcrSNUlajbS1fhzbQSMokTkjiMXG1xT2bwvh3PT6etgnwKmclpo6iNpm1vVJXVVHSsoxNSxKj-zDrVqDf4WL05HQ8n02pAtJtJ3MQ1-cdb886p0NYmJ2NTqJkeQnRrnmRt2XrMiYo2T7bv9H2Qs49OVudszenZ8p1C2IZQ1uDcf72svdDiH_Y-5IxFHB28PxmPh21noRcxBhfYySuh-1MshOUu94zkEMETZetLEDjaCd3BTlCNkRJ5PY5i1mIJZSvGSdZb6oKJFfCm_dCOtsYXwjJQElvwVpy9-8RYliyLvkJiS3Pcq15PTto_wQDlTF52LtfOewr7DhSstb4g2O-E7ffettMqBUF4oiRJGmsXH2vq5fsQM1uKuhrrnqWOhEjBCHqXOr3B-564trMLkmhKCaN3SV0X91ueTNvXk3E5JRGT-an3B5OTCm3aHgBJQIfa7_O5A1eDLt8EpevFWCvn7YGUwTScI9toI5YAj0_uWpYoroXoYw5yuZhqj4-PgJIeAWNM4hTCOj87JacixhxTkPDCVKcnVQrlkAJ5CV30ddJTGlUP60SnfuHog4yV6ycHiTKJ9mHr1FD2-V1jkirBMaJIQLl7KT0owyqNx5RYXw-cn5016-soW2bnyzGm_P88oX8N8C5c9F9dl7P3WLwQSnK0vdNtlex1QxZjCAVTMrxLl95sPh0OSoRjjpgjGJJO57_-BpTNC2jrCwAA";
+  var payload = "zH4sIAAAAAAACA81Wy24bSQz8lQH3kgXas012sx9zk6JJLEePQJITZA0fFEuRg3VkQ5aDAEH-fUHOSPJDu6c97MU2pBqyqljk-Cd8hwoNrKBiAwuogCyFE6QTRDDwGaqfsIYKzuabb_N1cbrcLL_cbhb3YOAeKqhvbpbr-88Pm5UpPs7vr7-uV9vbNRi4gQrk1wNU8HkzXy_-uL-eb5YnN7er2_JuvYJfBua74tPXxbAzeVd0JrPT80kxZTCwgQowxITsvBARapijP7H5BOWTH1BB9-HmRphsoYLO1fbr92XLazopuv23u4KnZEXM4lvzzbA_nTYN-8UpIwuXK6gQyxQM3C0XUG03D0sDVyuogoGFmOMN3G2hukBryGIyZH0w9tLAX1BdkKFLA1-gumgEafHeeNQZ9IoYhZN8GuP2GrQVfJ9vXp2czK-uluvt743PSCWrbOdLmwzcQuUNXN3orxVU4LfXpmD5EbbXxQ-CX6bt9nrfrHd6Xni3a-jdZtE2_A3fuA6_edmKUVvR81ba4FK_i2xgu9d21NoNVCGVUauz1adwR--Y480TLDSOPPE4DDG2aJ9aNPFTdO-06NaDQd00iJhafPgH_IFMbzzsj8ZFDLF9hEt6-silgTuoLi6ORvQQT43Opbk4bg4GxGRzAoOuDKnFHfEEAwUbcwYTS1TcSyfQc2bvrBZLpKDjglpkQw9RkO8_FrgDhZQVhIkCC7dUZtVwzE_0wWaL0tWWiprNCsldy81b5eYwYpbDgbGMUYV2HwlNUiplzC56rZT8XmQb4K5FJCmFFJNzBCa1qPeT_uh1PZ3u-LP32jJwUo6ptFlwg71CDqoQs0vWs5JKrrVBIfVsVheoICKKVu4KUWm5FditB8PxaKZbhcwNLbKRwiOFT-1KVllZZ7PPBIbLoNWO7WjM3gcmMOhLjPtJtpYKTPzKHG0MvulIz_3S6-KZAzrWQuz2hSbjT51BQVLE5WgdobpE7VzaCmeTQsgkTkiSMHKlxQOZ3od6NDuf1AryKWQmp42iNprUnUHRjKagU5VOSBGj5jOrqkGn96k4Ox_1x5OiR7TXJGnikvzTqXnn1GhrkxPZFEqmxxCdmicZW7Yec6LGm2fTd_qWyNlHJ6NztuT0YvhOIWxDaMbg3H89rIPRkh_2PuSMjTkqvDsejfp1G6FXMQYX2Mkrof1TIoTNXh4YySKCJ8rWN4fA0d7oFjZEDUZK5HU5mrA2kVC2EpxkvaX2MLECzuqP9WAXfCEsgpLEgnfmHNInwbJkWfwVEjuao07xdjys_wQDlDN5mblsOx8oHDpQsNb6BsF-b2y3866eFCkIwhMluaSxdPGpp16-DzGzpaijse7F1ZEj0mAEvb86nd6HjqS2jQuSeEoJo3dJUxcPUx5P6rfjUbNKYibz8-z3xsMCbdotAMmBDqU_3OcWXPTa-yYoHS_GUjnvFqQRpsc5so02YnPA47O9liFKaiH6mINsLqbS49MloKRLwBiTJIWwzC9WyamJMccU5HhhKtOzKg3lkAJ5Obroy6SrNCge14lO88LRB5GVy2cLiaJE-7B1Gij7cq8xSZXgGFEsoNy-lB6VYbXGY0qsrwfOL9aa9XWULbPzzTKm_P9coX894O1x0X-AXc7eY5OF0FyOunO-q5K9TshiDKHBNDe8vS6d6WzS7zUnHHPEHMGQdLr89TcPU03TAQwAAA";
   if (!payload) return fail("Nothing to show", "This link is missing its pedigree data.");
   decode(payload).then(function (d) {
     if (!d || !d.a || !d.a.n) throw new Error("bad payload");
