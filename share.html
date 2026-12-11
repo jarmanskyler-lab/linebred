@@ -40,9 +40,6 @@
   .apar{font-size:13px;color:var(--text,#222428)}
   .apar s{color:var(--text-faint,#9A9CA2);text-decoration:none;margin:0 6px}
   .apar em{font-style:normal;color:var(--text-faint,#9A9CA2)}
-  .aped{font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
-  .aped b{font-weight:600}
-  .aped.open{color:var(--text-muted,#6E7177)}
 
   /* foundation block */
   .mid{display:flex;gap:16px;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
@@ -198,8 +195,12 @@
         (d.c == null ? "—" : pct(d.c, 2)) +
         '</div><div class="s">' +
         (d.c == null ? "no pedigree recorded" : "sire × dam kinship") + "</div></div>" +
-      '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
-        esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>' +
+      (d.pt
+        ? '<div class="tile"><div class="k">Pedigree</div><div class="v">' +
+          esc(d.pt[0] + (d.pt[0] === 1 ? " generation" : " generations")) + '</div><div class="s">' +
+          esc(traceLine(d.pt).split(" · ").slice(1).join(" · ")) + "</div></div>"
+        : '<div class="tile"><div class="k">Complete generations</div><div class="v">' +
+          esc(d.cg) + " / " + esc(d.dg) + '</div><div class="s">complete / deep</div></div>') +
       '<div class="tile"><div class="k">Offspring recorded</div><div class="v">' + esc(k[0]) +
         '</div><div class="s">' + esc(k[1]) + " still active</div></div></div>";
   }
@@ -289,7 +290,6 @@
         (a.st ? '<span class="reg">' + esc(a.st) + "</span>" : "") + "</div>" +
       '<div class="aname">' + esc(a.n) + "</div>" +
       '<div class="apar">' + par + "</div>" +
-      (d.pt ? '<div class="aped' + (d.pt[3] ? " open" : "") + '"><b>Pedigree:</b> ' + esc(traceLine(d.pt)) + "</div>" : "") +
       '<div class="mid">' + donut(d) + ftable(d) + "</div>" +
       tiles(d) + others(d) + pedigree(d) + "</div>";
     var ask = '<div class="ask"><b>Want more on this animal?</b>' +

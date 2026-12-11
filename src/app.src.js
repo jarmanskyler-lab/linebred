@@ -12182,14 +12182,6 @@ Error generating stack: ` +
           ),
         ),
       ),
-      P.showActions && trace
-        ? E(
-            "div",
-            { className: "pl-ped" + (trace.unresolved ? " pl-ped-open" : "") },
-            E("b", null, "Pedigree: "),
-            lbTraceLine(trace),
-          )
-        : null,
       E(
         "div",
         { className: "pl-tiles" },
@@ -12200,13 +12192,23 @@ Error generating stack: ` +
           E("div", { className: "pl-v" }, P.hasPed ? P.coi.toFixed(2) + "%" : "no pedigree"),
           E("div", { className: "pl-s" }, "sire × dam kinship"),
         ),
-        E(
-          "div",
-          { className: "pl-tile" },
-          E("div", { className: "pl-l" }, "Complete generations"),
-          E("div", { className: "pl-v" }, P.complete + " / " + P.deep),
-          E("div", { className: "pl-s" }, "complete / deep, goal 10"),
-        ),
+        // Animal page: traced generations and fill count. Elsewhere (mating
+        // cards) the documented / deep figure stays as it was.
+        P.showActions && trace
+          ? E(
+              "div",
+              { className: "pl-tile" },
+              E("div", { className: "pl-l" }, "Pedigree"),
+              E("div", { className: "pl-v" }, trace.traced + (trace.traced === 1 ? " generation" : " generations")),
+              E("div", { className: "pl-s" }, lbTraceLine(trace).split(" · ").slice(1).join(" · ")),
+            )
+          : E(
+              "div",
+              { className: "pl-tile" },
+              E("div", { className: "pl-l" }, "Complete generations"),
+              E("div", { className: "pl-v" }, P.complete + " / " + P.deep),
+              E("div", { className: "pl-s" }, "complete / deep, goal 10"),
+            ),
         E(
           "div",
           { className: "pl-tile" },
@@ -22518,9 +22520,6 @@ Rules:
   .pl-dn { color: var(--high); }
   .pl-eq { color: var(--text-muted); }
   .dh-unres td { vertical-align: top; }
-  .pl-ped { margin-top: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .pl-ped b { font-weight: 600; }
-  .pl-ped-open { color: var(--text-secondary); }
   .pl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
   .pl-tile { background: var(--surface-sunken); padding: 8px 10px; }
   .pl-l { font-size: 12px; color: var(--text-muted); }
