@@ -10741,13 +10741,13 @@ Error generating stack: ` +
     }
     return { documented: doc, traced: tr, filled: filled, total: Math.pow(2, G + 1) - 2, unresolved: unres, gaps: gaps };
   }
-  // "Pedigree: 10 generations · 2,032 of 2,046 · complete to AHA's records"
+  // "Pedigree: 10 generations · 2,032 of 2,046 · AHA complete"
   function lbTraceLine(q) {
     if (!q) return "";
     return (
       q.traced + (q.traced === 1 ? " generation" : " generations") + " · " +
       q.filled.toLocaleString("en-US") + " of " + q.total.toLocaleString("en-US") + " · " +
-      (q.unresolved ? q.unresolved.toLocaleString("en-US") + (q.unresolved === 1 ? " unresolved slot" : " unresolved slots") : "complete to AHA's records")
+      (q.unresolved ? q.unresolved.toLocaleString("en-US") + (q.unresolved === 1 ? " unresolved slot" : " unresolved slots") : "AHA complete")
     );
   }
   var FCOL = [
