@@ -45,7 +45,7 @@ function pageFor(tpl, snap, brand) {
     const n = (v) => Number(v).toLocaleString("en-US");
     const [tg, fl, tot, un] = snap.pt;
     bits.push("Pedigree: " + tg + (tg === 1 ? " generation" : " generations") + " · " + n(fl) + " of " + n(tot) + " · " +
-      (un ? n(un) + (un === 1 ? " unresolved slot" : " unresolved slots") : "AHA complete"));
+      (un ? n(un) + (un === 1 ? " unresolved slot" : " unresolved slots") : fl === 0 ? "no parents on record at AHA" : "AHA complete"));
   } else bits.push((snap.g || 5) + "-generation pedigree");
   const title = a.n + " · " + (brand.name || "Herd Book");
   const desc = bits.join(" · ");

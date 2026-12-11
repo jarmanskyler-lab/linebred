@@ -9596,7 +9596,7 @@ Error generating stack: ` +
             "Blood: the average share of ancestry from it, with repeat appearances adding up. The green or red change compares the most recent birth years with the years before, so you can see whether you are concentrating or diluting.",
             "Times: how often it appears in a typical pedigree.",
           ] },
-          "Above those: Herd Size, Herd COI, and Avg Complete Gens (generations of pedigree with no gaps; 10 is the goal).",
+          "Above those: Herd Size, Herd COI, and Avg Pedigree Gens (generations traced, counting lines that end where AHA's records end; 10 is the goal).",
           "Show stats for switches between the active herd and the whole database.",
         ],
       },
@@ -9652,7 +9652,7 @@ Error generating stack: ` +
             "How this animal connects to each foundation animal: Show the paths lists every line of descent between them.",
             "Top 10 ancestors: ranked by additive relationship. Tap What causes the COI? to see how much each common ancestor contributes to the inbreeding.",
             "Other ancestors this animal concentrates: non-foundation animals that repeat heavily and may be shaping the line quietly.",
-            "Complete generations: how deep the pedigree is complete. Shallow pedigrees make every number less certain.",
+            "Pedigree: generations traced and boxes filled out of 2,046. AHA complete means every empty box is one AHA has no parent for; otherwise it counts the unresolved slots still to look up.",
           ] },
         ],
       },
@@ -9759,7 +9759,8 @@ Error generating stack: ` +
           ["Relationship", "additive relationship between an animal and a foundation animal"],
           ["Times", "how many times an ancestor appears in a pedigree"],
           ["COI", "inbreeding coefficient: how closely related the sire and dam were"],
-          ["Complete generations", "generations of pedigree with no gaps"],
+          ["Pedigree generations", "generations traced back, counting lines that end where AHA's records end"],
+          ["AHA complete", "every empty box in 10 generations is one AHA has no parent for"],
           ["Foundation Balance", "how evenly an animal carries all your foundation animals"],
         ],
       },
@@ -10739,7 +10740,11 @@ Error generating stack: ` +
       trOk && u === 0 ? (tr = g) : (trOk = !1);
       lvl = nxt;
     }
-    return { documented: doc, traced: tr, filled: filled, total: Math.pow(2, G + 1) - 2, unresolved: unres, gaps: gaps };
+    // Nothing filled and nothing open means AHA has no parents for the
+    // animal itself. That is the end of the record, not a full pedigree, so
+    // it reads 0 generations rather than 10.
+    var none = filled === 0 && unres === 0;
+    return { documented: doc, traced: none ? 0 : tr, filled: filled, total: Math.pow(2, G + 1) - 2, unresolved: unres, none: none, gaps: gaps };
   }
   // "Pedigree: 10 generations · 2,032 of 2,046 · AHA complete"
   function lbTraceLine(q) {
@@ -10747,7 +10752,7 @@ Error generating stack: ` +
     return (
       q.traced + (q.traced === 1 ? " generation" : " generations") + " · " +
       q.filled.toLocaleString("en-US") + " of " + q.total.toLocaleString("en-US") + " · " +
-      (q.unresolved ? q.unresolved.toLocaleString("en-US") + (q.unresolved === 1 ? " unresolved slot" : " unresolved slots") : "AHA complete")
+      (q.unresolved ? q.unresolved.toLocaleString("en-US") + (q.unresolved === 1 ? " unresolved slot" : " unresolved slots") : q.none ? "no parents on record at AHA" : "AHA complete")
     );
   }
   var FCOL = [
@@ -12259,11 +12264,13 @@ Error generating stack: ` +
             ),
           )
         : null,
-      P.complete < 6 && P.hasPed
+      (P.showActions && trace ? trace.unresolved > 0 && trace.traced < 6 : P.complete < 6 && P.hasPed)
         ? E(
             "div",
             { className: "pl-note" },
-            "Short pedigree: only " + P.complete + " complete generations, so these numbers may be low.",
+            P.showActions && trace
+              ? "Short pedigree: only " + trace.traced + (trace.traced === 1 ? " generation" : " generations") + " traced, so these numbers may be low."
+              : "Short pedigree: only " + P.complete + " complete generations, so these numbers may be low.",
           )
         : null,
     );
@@ -13375,7 +13382,7 @@ Error generating stack: ` +
           if (qe(x.name, x, t, n) === "Male" && Zr(x)) usable++;
         });
         kc.forEach(function (x) {
-          cg += nh(x.name, t, n, P.names).fullThrough;
+          cg += lbTrace(x.name, t, n, P.names).traced;
         });
         return { act: act.length, bulls: bulls, females: females, semen: semen, nc: kc.length, coi: kc.length ? cs / kc.length : null, fb: fb, rl: rl, oc: oc, tr: tr, usable: usable, cg: kc.length ? cg / kc.length : 0 };
       },
@@ -13415,7 +13422,7 @@ Error generating stack: ` +
       tile("Herd Size", d.act, "dash-t-size", ""),
       tile("Animals in Database", e.length.toLocaleString(), "dash-t-db", ""),
       tile("Herd COI", d.coi == null ? "\u2014" : d.coi.toFixed(1) + "%", "dash-t-coi", ""),
-      tile("Avg Complete Gens", d.cg.toFixed(1), "dash-t-gens", ""),
+      tile("Avg Pedigree Gens", d.cg.toFixed(1), "dash-t-gens", ""),
       (P.founders || []).map(fTile),
     );
   }
@@ -13446,8 +13453,11 @@ Error generating stack: ` +
             noFnd.push({ name: x.name, info: "no " + miss.map(function (F) { return (((window.__lbProg || {}).shorts || {})[F] || dn(F)); }).join(", ") + " blood" });
           }
           if (!x.sire || !x.dam) noParent.push({ name: x.name, info: (x.sire || "no sire") + " \u00d7 " + (x.dam || "no dam") });
-          var f = nh(x.name, t, n, r).fullThrough;
-          if (f < 6) shortPed.push({ name: x.name, info: f + " complete gens" });
+          // Only gaps that are still open: an animal AHA has nothing more on
+          // is not on the to-do list however short its pedigree.
+          var q = lbTrace(x.name, t, n, r);
+          if (q.unresolved > 0 && q.traced < 6)
+            shortPed.push({ name: x.name, info: q.traced + " gens \u00b7 " + q.unresolved.toLocaleString("en-US") + " unresolved" });
           if (!x.birthDate) noBirth.push({ name: x.name, info: x.regNum ? "Reg " + x.regNum : "no reg" });
         });
         return { noParent: noParent, shortPed: shortPed, noBirth: noBirth, noFnd: noFnd };
@@ -13482,7 +13492,7 @@ Error generating stack: ` +
       row("log1", "Matings due to revisit (Log)", logDueN, logDueN ? P.onGoToLog : null),
       row("log2", "Open matings in the Log", logOpenN, logOpenN ? P.onGoToLog : null),
       row("noParent", "Missing a sire or dam", d.noParent.length),
-      row("shortPed", "Under 6 complete generations", d.shortPed.length),
+      row("shortPed", "Under 6 pedigree generations", d.shortPed.length),
       row("noBirth", "No birth date", d.noBirth.length),
       row("noFnd", "Pedigree misses a foundation animal", d.noFnd.length),
       list
@@ -13580,9 +13590,9 @@ Error generating stack: ` +
         var cgSum = 0,
           cgShort = 0;
         k.forEach(function (x) {
-          var f = nh(x.name, t, n, r).fullThrough;
-          cgSum += f;
-          if (f < 6) cgShort++;
+          var q = lbTrace(x.name, t, n, r);
+          cgSum += q.traced;
+          if (q.unresolved > 0 && q.traced < 6) cgShort++;
         });
         var sires = new Set();
         k.forEach(function (x) {
@@ -13801,7 +13811,7 @@ Error generating stack: ` +
         E(
           "div",
           { className: "pl-tile" },
-          E("div", { className: "pl-l" }, "Avg Complete Gens"),
+          E("div", { className: "pl-l" }, "Avg Pedigree Gens"),
           E("div", { className: "pl-v" }, d.cgAvg.toFixed(1)),
           E("div", { className: "pl-s" }, "goal 10"),
         ),
