@@ -16,6 +16,7 @@ import openpyxl
 
 TARGETS = ["MARK DONALD 77", "MCK DONALD DHU 43"]
 SHORT = {"MARK DONALD 77": "77", "MCK DONALD DHU 43": "43"}
+EOR_VALUES = ("Sire", "Dam", "Both")
 
 
 def cell(row, hdr, name):
@@ -74,8 +75,24 @@ def main():
             "sem": 1 if cell(row, hdr, "Frozen Semen Available").lower() in ("yes", "y", "true", "1") else 0,
             "liv": 1 if cell(row, hdr, "Currently in Living Herd").lower() in ("yes", "y", "true", "1") else 0,
             "note": cell(row, hdr, "Notes"),
+            # End of Record: a myHERD lookup was done and AHA has no parent on
+            # this side. Stored as given ("Sire", "Dam", "Both"); blank means
+            # AHA has the parent or nobody has checked, and is dropped.
+            "eor": cell(row, hdr, "End of Record").title(),
         }
     print(f"animals: {len(animals)}")
+
+    eor_bad = [(n, r["eor"]) for n, r in animals.items() if r["eor"] and r["eor"] not in EOR_VALUES]
+    if eor_bad:
+        sys.exit(f"End of Record values other than Sire/Dam/Both: {eor_bad[:5]}")
+    # A flag on a side that has a parent recorded contradicts itself. The app
+    # would count the slot as filled anyway, but the workbook needs fixing.
+    eor_clash = [n for n, r in animals.items()
+                 if (r["eor"] in ("Sire", "Both") and r["sRaw"]) or (r["eor"] in ("Dam", "Both") and r["dRaw"])]
+    if eor_clash:
+        print(f"WARNING End of Record set on a side that has a parent: {eor_clash[:5]}")
+    eor_n = {v: sum(1 for r in animals.values() if r["eor"] == v) for v in EOR_VALUES}
+    print(f"End of Record: {sum(eor_n.values())} ({', '.join(f'{k} {v}' for k, v in eor_n.items())})")
 
     # --- precomputed figures ----------------------------------------------
     hdr, it = sheet(wb, "Calc_Inbreeding")

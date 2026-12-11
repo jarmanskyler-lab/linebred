@@ -39,7 +39,14 @@ function pageFor(tpl, snap, brand) {
   if (a.r) bits.push("Reg " + a.r);
   if (snap.c != null) bits.push("COI " + Number(snap.c).toFixed(2) + "%");
   (snap.f || []).forEach((f) => bits.push(f.sn + " " + Number(f.b).toFixed(1) + "%"));
-  bits.push((snap.g || 5) + "-generation pedigree");
+  // Pedigree line, same wording as the app: traced generations, slots filled
+  // of 2,046, then either "complete to AHA's records" or the unresolved count.
+  if (snap.pt) {
+    const n = (v) => Number(v).toLocaleString("en-US");
+    const [tg, fl, tot, un] = snap.pt;
+    bits.push("Pedigree: " + tg + (tg === 1 ? " generation" : " generations") + " · " + n(fl) + " of " + n(tot) + " · " +
+      (un ? n(un) + (un === 1 ? " unresolved slot" : " unresolved slots") : "complete to AHA's records"));
+  } else bits.push((snap.g || 5) + "-generation pedigree");
   const title = a.n + " · " + (brand.name || "Herd Book");
   const desc = bits.join(" · ");
 

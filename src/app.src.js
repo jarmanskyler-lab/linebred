@@ -8620,6 +8620,7 @@ Error generating stack: ` +
       e.st && (t.status = e.st),
       e.hs && (t.herdStatus = e.hs),
       e.note && (t.notes = e.note),
+      e.eor && (t.eor = e.eor),
       (t.preCOI = e.coi),
       (t.preB77 = e.b77),
       (t.preB43 = e.b43),
@@ -8663,8 +8664,10 @@ Error generating stack: ` +
       n = {},
       r = {},
       l = new Set();
+    LB_EOR = Object.create(null);
     return (
       e.forEach((a) => {
+        a.eor && (LB_EOR[a.name] = a.eor);
         ((t[a.name] = a.sire || null), (n[a.name] = a.dam || null), l.add(a.name), (r[a.name] = a));
       }),
       { sire: t, dam: n, names: l, byName: r }
@@ -10683,6 +10686,70 @@ Error generating stack: ` +
     }
     return { perGen: a, fullThrough: s };
   }
+  // End of Record: animal name -> "Sire" | "Dam" | "Both". Means AHA myHERD
+  // was checked and has no parent on that side. Rebuilt with the animal maps.
+  var LB_EOR = Object.create(null);
+  var LB_TRACE_SLOTS = 2046;
+  function lbEorSide(nm, side) {
+    var v = LB_EOR[nm];
+    return v === "Both" || v === side;
+  }
+  // Pedigree completeness over 10 generations (2,046 slots).
+  // A slot is accounted for if it is filled, if its child is flagged End of
+  // Record on that side, or if it sits above an accounted-for empty slot.
+  //   documented — deepest generation with every slot filled (same as nh)
+  //   traced     — deepest generation with every slot accounted for
+  //   gaps       — each unflagged blank parent, with the slots it leaves open
+  // COI, blood % and relationship do not read any of this.
+  function lbTrace(e, t, n, r, G) {
+    G = G || 10;
+    var lvl = [{ nm: e, gap: null }],
+      filled = 0,
+      unres = 0,
+      doc = 0,
+      tr = 0,
+      docOk = !0,
+      trOk = !0,
+      gaps = [];
+    for (var g = 1; g <= G; g++) {
+      var nxt = [],
+        f = 0,
+        u = 0;
+      for (var i = 0; i < lvl.length; i++) {
+        var x = lvl[i];
+        if (x.nm) {
+          for (var k = 0; k < 2; k++) {
+            var side = k === 0 ? "Sire" : "Dam",
+              p = k === 0 ? t[x.nm] : n[x.nm];
+            if (p && r.has(p)) nxt.push({ nm: p, gap: null });
+            else if (lbEorSide(x.nm, side)) nxt.push({ nm: null, gap: null });
+            else {
+              var gp = { animal: x.nm, side: side, gen: g, slots: 0 };
+              gaps.push(gp);
+              nxt.push({ nm: null, gap: gp });
+            }
+          }
+        } else nxt.push({ nm: null, gap: x.gap }, { nm: null, gap: x.gap });
+      }
+      for (var j = 0; j < nxt.length; j++)
+        nxt[j].nm ? f++ : nxt[j].gap && (u++, nxt[j].gap.slots++);
+      filled += f;
+      unres += u;
+      docOk && f === nxt.length ? (doc = g) : (docOk = !1);
+      trOk && u === 0 ? (tr = g) : (trOk = !1);
+      lvl = nxt;
+    }
+    return { documented: doc, traced: tr, filled: filled, total: Math.pow(2, G + 1) - 2, unresolved: unres, gaps: gaps };
+  }
+  // "Pedigree: 10 generations · 2,032 of 2,046 · complete to AHA's records"
+  function lbTraceLine(q) {
+    if (!q) return "";
+    return (
+      q.traced + (q.traced === 1 ? " generation" : " generations") + " · " +
+      q.filled.toLocaleString("en-US") + " of " + q.total.toLocaleString("en-US") + " · " +
+      (q.unresolved ? q.unresolved.toLocaleString("en-US") + (q.unresolved === 1 ? " unresolved slot" : " unresolved slots") : "complete to AHA's records")
+    );
+  }
   var FCOL = [
     "var(--accent)",
     "#1F3A5F",
@@ -11813,6 +11880,12 @@ Error generating stack: ` +
       },
       [s, targets.join("\u0001"), t, n, r, a],
     );
+    var trace = b.useMemo(
+      function () {
+        return h ? lbTrace(s, t, n, r) : null;
+      },
+      [h, s, t, n, r],
+    );
     var kids = b.useMemo(
       function () {
         var k = 0,
@@ -11919,6 +11992,8 @@ Error generating stack: ` +
         ped: !!P.hasPed,
         cg: P.complete,
         dg: P.deep,
+        // traced generations, slots filled, slots in 10 generations, unresolved
+        pt: trace ? [trace.traced, trace.filled, trace.total, trace.unresolved] : null,
         k: [kids.k, kids.ka],
         f: fper.map(function (p, i) {
           return {
@@ -12107,6 +12182,14 @@ Error generating stack: ` +
           ),
         ),
       ),
+      P.showActions && trace
+        ? E(
+            "div",
+            { className: "pl-ped" + (trace.unresolved ? " pl-ped-open" : "") },
+            E("b", null, "Pedigree: "),
+            lbTraceLine(trace),
+          )
+        : null,
       E(
         "div",
         { className: "pl-tiles" },
@@ -16572,6 +16655,36 @@ Error generating stack: ` +
           missingParent: Z,
         };
       }, [e, t, n, r]),
+      // Active animals whose 10-generation pedigree has slots that are
+      // neither filled nor closed by an End of Record flag.
+      unres = (0, b.useMemo)(() => {
+        let out = [];
+        e.forEach((B) => {
+          if (!Zr(B)) return;
+          let q = lbTrace(B.name, t, n, r);
+          if (!q.unresolved) return;
+          // one line per ancestor: both sides and every path to it merged
+          let by = new Map();
+          q.gaps.forEach((x) => {
+            if (!x.slots) return;
+            let g = by.get(x.animal);
+            g || by.set(x.animal, (g = { animal: x.animal, sire: !1, dam: !1, gens: new Set(), slots: 0 }));
+            x.side === "Sire" ? (g.sire = !0) : (g.dam = !0);
+            g.gens.add(x.gen);
+            g.slots += x.slots;
+          });
+          let gp = [...by.values()]
+            .map((g) => ({
+              animal: g.animal,
+              side: g.sire && g.dam ? "sire & dam" : g.sire ? "sire" : "dam",
+              gens: [...g.gens].sort((x, y) => x - y).join(", "),
+              slots: g.slots,
+            }))
+            .sort((x, y) => y.slots - x.slots || (x.animal < y.animal ? -1 : 1));
+          out.push({ name: B.name, q: q, gaps: gp });
+        });
+        return out.sort((x, y) => y.q.unresolved - x.q.unresolved || (x.name < y.name ? -1 : 1));
+      }, [e, t, n, r]),
       [p, m] = (0, b.useState)(null),
       w = async (x) => {
         if (x) {
@@ -16951,6 +17064,73 @@ Error generating stack: ` +
                 ),
               ),
             }),
+          ],
+        }),
+        (0, o.jsxs)("div", {
+          className: "card",
+          children: [
+            (0, o.jsxs)("h2", {
+              children: ["Unresolved Pedigree Slots \u2014 Active Animals (", unres.length, ")"],
+            }),
+            (0, o.jsx)("div", {
+              className: "metric-note",
+              style: { marginBottom: 8 },
+              children:
+                "Blank parents within 10 generations not flagged End of Record. Slots include everything above the gap.",
+            }),
+            unres.length === 0
+              ? (0, o.jsx)("div", { className: "metric-note", children: "None." })
+              : (0, o.jsx)("div", {
+                  className: "table-scroll",
+                  children: (0, o.jsxs)("table", {
+                    className: "rank-table dh-unres",
+                    children: [
+                      (0, o.jsx)("thead", {
+                        children: (0, o.jsxs)("tr", {
+                          children: [
+                            (0, o.jsx)("th", { children: "Animal" }),
+                            (0, o.jsx)("th", { children: "Unresolved" }),
+                            (0, o.jsx)("th", { children: "Traced" }),
+                            (0, o.jsx)("th", { children: "Filled" }),
+                            (0, o.jsx)("th", { children: "Gaps: ancestor \u00b7 side \u00b7 gen \u00b7 slots" }),
+                          ],
+                        }),
+                      }),
+                      (0, o.jsx)("tbody", {
+                        children: unres.map((x) =>
+                          (0, o.jsxs)(
+                            "tr",
+                            {
+                              children: [
+                                (0, o.jsx)("td", {
+                                  children: (0, o.jsx)("span", { className: "link", onClick: () => l(x.name), children: x.name }),
+                                }),
+                                (0, o.jsx)("td", { children: x.q.unresolved.toLocaleString("en-US") }),
+                                (0, o.jsx)("td", { children: x.q.traced }),
+                                (0, o.jsx)("td", { children: x.q.filled.toLocaleString("en-US") + " of " + x.q.total.toLocaleString("en-US") }),
+                                (0, o.jsx)("td", {
+                                  children: x.gaps.map((g, gi) =>
+                                    (0, o.jsxs)(
+                                      "div",
+                                      {
+                                        children: [
+                                          (0, o.jsx)("span", { className: "link", onClick: () => l(g.animal), children: g.animal }),
+                                          " \u00b7 " + g.side + " \u00b7 gen " + g.gens + " \u00b7 " + g.slots.toLocaleString("en-US"),
+                                        ],
+                                      },
+                                      gi,
+                                    ),
+                                  ),
+                                }),
+                              ],
+                            },
+                            x.name,
+                          ),
+                        ),
+                      }),
+                    ],
+                  }),
+                }),
           ],
         }),
         (0, o.jsxs)("div", {
@@ -22337,6 +22517,10 @@ Rules:
   .pl-up { color: var(--good); }
   .pl-dn { color: var(--high); }
   .pl-eq { color: var(--text-muted); }
+  .dh-unres td { vertical-align: top; }
+  .pl-ped { margin-top: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .pl-ped b { font-weight: 600; }
+  .pl-ped-open { color: var(--text-secondary); }
   .pl-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
   .pl-tile { background: var(--surface-sunken); padding: 8px 10px; }
   .pl-l { font-size: 12px; color: var(--text-muted); }

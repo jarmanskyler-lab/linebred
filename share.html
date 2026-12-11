@@ -40,6 +40,9 @@
   .apar{font-size:13px;color:var(--text,#222428)}
   .apar s{color:var(--text-faint,#9A9CA2);text-decoration:none;margin:0 6px}
   .apar em{font-style:normal;color:var(--text-faint,#9A9CA2)}
+  .aped{font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
+  .aped b{font-weight:600}
+  .aped.open{color:var(--text-muted,#6E7177)}
 
   /* foundation block */
   .mid{display:flex;gap:16px;align-items:flex-start;margin-top:14px;flex-wrap:wrap}
@@ -141,6 +144,13 @@
       .text().then(JSON.parse);
   }
 
+  // pt = [traced generations, slots filled, slots in 10 generations, unresolved]
+  function traceLine(pt) {
+    if (!pt) return "";
+    var n = function (v) { return Number(v).toLocaleString("en-US"); };
+    return pt[0] + (pt[0] === 1 ? " generation" : " generations") + " · " + n(pt[1]) + " of " + n(pt[2]) + " · " +
+      (pt[3] ? n(pt[3]) + (pt[3] === 1 ? " unresolved slot" : " unresolved slots") : "complete to AHA's records");
+  }
   function pct(v, dp) { return v == null ? "—" : Number(v).toFixed(dp == null ? 1 : dp) + "%"; }
 
   function donut(d) {
@@ -279,6 +289,7 @@
         (a.st ? '<span class="reg">' + esc(a.st) + "</span>" : "") + "</div>" +
       '<div class="aname">' + esc(a.n) + "</div>" +
       '<div class="apar">' + par + "</div>" +
+      (d.pt ? '<div class="aped' + (d.pt[3] ? " open" : "") + '"><b>Pedigree:</b> ' + esc(traceLine(d.pt)) + "</div>" : "") +
       '<div class="mid">' + donut(d) + ftable(d) + "</div>" +
       tiles(d) + others(d) + pedigree(d) + "</div>";
     var ask = '<div class="ask"><b>Want more on this animal?</b>' +

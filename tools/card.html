@@ -64,6 +64,13 @@
     <span class="r" id="r"></span>
   </div>
 <script>
+// pt = [traced generations, slots filled, slots in 10 generations, unresolved]
+function traceLine(pt) {
+  if (!pt) return "";
+  var n = function (v) { return Number(v).toLocaleString("en-US"); };
+  return pt[0] + (pt[0] === 1 ? " generation" : " generations") + " · " + n(pt[1]) + " of " + n(pt[2]) + " · " +
+    (pt[3] ? n(pt[3]) + (pt[3] === 1 ? " unresolved slot" : " unresolved slots") : "complete to AHA's records");
+}
 function fill(d) {
   var a = d.a || {}, b = d.b || {};
   var brand = document.getElementById("brand");
@@ -96,9 +103,11 @@ function fill(d) {
       (known ? Number(f.b).toFixed(1) + "<small>% blood</small>" : "—") + "</div></div>");
   });
   document.getElementById("stats").innerHTML = st.join("");
-  document.getElementById("r").textContent = known
-    ? (d.g || 5) + " generations · " + (d.cg != null ? d.cg + " complete" : "")
-    : "no pedigree recorded";
+  document.getElementById("r").textContent = d.pt
+    ? "Pedigree: " + traceLine(d.pt)
+    : known
+      ? (d.g || 5) + " generations · " + (d.cg != null ? d.cg + " complete" : "")
+      : "no pedigree recorded";
 }
 window.fill = fill;
 if (window.__CARD) fill(window.__CARD);
